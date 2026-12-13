@@ -1,8 +1,8 @@
-# IdeapadToolkit-Plasma
+# Think Toolkit
 
-这是 [Ideapad Toolkit](https://github.com/havlif/IdeapadToolkit) 的 KDE Plasma 6 版本，做成了一个 Plasma 小部件，可以放在系统托盘、面板或桌面上。
+基于 [Ideapad Toolkit](https://github.com/havlif/IdeapadToolkit) 思路重写的 KDE Plasma 6 小部件，面向联想 ThinkBook / IdeaPad，支持放到系统托盘、面板或桌面上。
 
-它不需要 `PowerBattery.dll`，直接读写 Linux 内核与固件暴露的接口：
+它不需要 `PowerBattery.dll`，直接读写 Linux 内核与硬件接口：
 
 | 功能 | Linux 接口 |
 | --- | --- |
@@ -19,15 +19,15 @@
 ## 安装
 
 ```bash
-cd IdeapadToolkit-Plasma
+cd ThinkToolkit
 ./install.sh
 ```
 
-装好后，右键系统托盘 → **配置系统托盘** → **条目**，把 **Ideapad Toolkit** 设为“总是显示”。也可以通过“添加部件”把它放到面板或桌面上。
+装好后，右键系统托盘 → **配置系统托盘** → **条目**，把 **Think Toolkit** 设为“总是显示”。也可以通过“添加部件”把它放到面板或桌面上。
 
 - **左键**：打开控制面板
 - **中键**：在各电源模式之间循环切换
-- **右键**：快速切换电池充电模式与电源模式，或打开“配置 Ideapad Toolkit”调整刷新间隔与界面选项
+- **右键**：快速切换电池充电模式、电源模式、风扇模式，或打开“配置 Think Toolkit”调整刷新间隔、温控曲线与界面选项
 - 图标右下角小角标：⚡ 表示快速充电，盾牌表示电池养护
 
 多语言支持：内建英文、简体中文（`zh_CN`）、捷克语（`cs`）、法语（`fr`）和土耳其语（`tr`），自动跟随 KDE 区域语言设置。
@@ -36,25 +36,25 @@ cd IdeapadToolkit-Plasma
 
 ## 权限说明
 
-- **读取状态**：普通用户直接执行 `ideapad-toolkit-helper status`。安装脚本会附带一条 udev 规则（`/etc/udev/rules.d/99-ideapad-toolkit.rules`），仅将 `thinklmi` 下的 `ChargeInBatteryMode/current_value` 与 `AlwaysOnUSB/current_value` 设为普通用户可读（`0644`），避免后台轮询触发提权。
-- **修改设置**：通过 `pkexec` 调用 `/usr/local/libexec/ideapad-toolkit-helper`。辅助程序仅接受固定子命令并校验参数。
-- polkit 策略（`/usr/share/polkit-1/actions/com.github.flicker372.ideapadtoolkit.policy`）默认允许**本地活动会话免密码**修改设置；如需每次输入密码，把 `<allow_active>yes</allow_active>` 改成 `auth_admin_keep` 即可。
+- **读取状态**：普通用户直接执行 `think-toolkit-helper status`。安装脚本会附带一条 udev 规则（`/etc/udev/rules.d/99-think-toolkit.rules`），仅将 `thinklmi` 下的 `ChargeInBatteryMode/current_value` 与 `AlwaysOnUSB/current_value` 设为普通用户可读（`0644`），避免后台轮询触发提权。
+- **修改设置**：通过 `pkexec` 调用 `/usr/local/libexec/think-toolkit-helper`。辅助程序仅接受固定子命令并校验参数。
+- polkit 策略（`/usr/share/polkit-1/actions/com.github.flicker372.thinktoolkit.policy`）默认允许**本地活动会话免密码**修改设置；如需每次输入密码，把 `<allow_active>yes</allow_active>` 改成 `auth_admin_keep` 即可。
 
 ## 命令行用法
 
 ```bash
-/usr/local/libexec/ideapad-toolkit-helper status
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-profile performance   # low-power | balanced | performance
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-charge Long_Life      # Standard | Long_Life | Fast
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-usb-charging 1
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-usb-battery 1
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-flip-to-boot 1
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-fn-lock 0
-pkexec /usr/local/libexec/ideapad-toolkit-helper set-fan 3500           # 0 = 交还 BIOS 自动，或 100..6500 RPM
+/usr/local/libexec/think-toolkit-helper status
+pkexec /usr/local/libexec/think-toolkit-helper set-profile performance   # low-power | balanced | performance
+pkexec /usr/local/libexec/think-toolkit-helper set-charge Long_Life      # Standard | Long_Life | Fast
+pkexec /usr/local/libexec/think-toolkit-helper set-usb-charging 1
+pkexec /usr/local/libexec/think-toolkit-helper set-usb-battery 1
+pkexec /usr/local/libexec/think-toolkit-helper set-flip-to-boot 1
+pkexec /usr/local/libexec/think-toolkit-helper set-fn-lock 0
+pkexec /usr/local/libexec/think-toolkit-helper set-fan 3500              # 0 = 交还 BIOS 自动，或 100..6500 RPM
 ```
 
 ## 说明
 
 - Plasma 自带的电池小部件也能切换电源模式（通过 power-profiles-daemon），两者会保持同步。
 - 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示；ThinkBook 15 G3 ACL 上 `ChargeInBatteryMode` 写入会返回 `Access Denied`（BIOS 只读）。
-- **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线、非对称滞后防抖、高温安全满速保护，以及定时保活续写（默认 `5 s`，防止 ThinkBook 15 G3 ACL 约 10–15 秒后被 BIOS 自动接管）。如不希望使用，可在“配置 Ideapad Toolkit → 风扇控制”中关闭或将保活间隔设为 `0`。
+- **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线、非对称滞后防抖、高温安全满速保护，以及定时保活续写（默认 `5 s`，防止 ThinkBook 15 G3 ACL 约 10–15 秒后被 BIOS 自动接管）。如不希望使用，可在“配置 Think Toolkit → 风扇控制”中关闭或将保活间隔设为 `0`。

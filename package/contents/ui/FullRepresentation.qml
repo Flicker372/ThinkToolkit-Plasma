@@ -37,7 +37,7 @@ ColumnLayout {
         Kirigami.Heading {
             Layout.fillWidth: true
             level: 3
-            text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Ideapad Toolkit")
+            text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Think Toolkit")
             elide: Text.ElideRight
         }
 
@@ -55,7 +55,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: applet.loaded && applet.helperMissing
         type: Kirigami.MessageType.Warning
-        text: i18n("The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder.")
+        text: i18n("The helper is not installed. Run install.sh from the ThinkToolkit folder.")
     }
 
     Kirigami.InlineMessage {
@@ -292,7 +292,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         font: Kirigami.Theme.smallFont
         opacity: 0.7
-        text: i18n("Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit.",
+        text: i18n("Following curve (safety max speed at %1 °C). Edit points in Configure Think Toolkit.",
                    Plasmoid.configuration.safetyTemp)
     }
 

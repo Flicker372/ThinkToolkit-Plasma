@@ -3,21 +3,21 @@
  "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Ideapad Toolkit</vendor>
+  <vendor>Think Toolkit</vendor>
   <vendor_url>https://github.com/Flicker372</vendor_url>
   <icon_name>battery-profile-performance</icon_name>
 
-  <action id="com.github.flicker372.ideapadtoolkit.helper">
-    <description>Change Lenovo Ideapad power and charging settings</description>
-    <description xml:lang="zh_CN">更改联想 Ideapad 电源与充电设置</description>
-    <message>Authentication is required to change laptop power settings</message>
-    <message xml:lang="zh_CN">更改笔记本电源设置需要认证</message>
+  <action id="com.github.flicker372.thinktoolkit.helper">
+    <description>Change Lenovo ThinkBook/Ideapad power, charging and fan settings</description>
+    <description xml:lang="zh_CN">更改联想笔记本电源、充电与风扇设置</description>
+    <message>Authentication is required to change laptop power and fan settings</message>
+    <message xml:lang="zh_CN">更改笔记本电源与风扇设置需要认证</message>
     <defaults>
       <!-- Local, active sessions may change these settings without a password. -->
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/ideapad-toolkit-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/think-toolkit-helper</annotate>
   </action>
 </policyconfig>

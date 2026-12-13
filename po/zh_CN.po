@@ -1,16 +1,16 @@
-# Chinese (Simplified) translation for the Ideapad Toolkit Plasma widget.
+# Chinese (Simplified) translation for the Think Toolkit Plasma widget.
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Project-Id-Version: plasma_applet_com.github.flicker372.thinktoolkit\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Ideapad Toolkit"
-msgstr "Ideapad Toolkit"
+msgid "Think Toolkit"
+msgstr "Think Toolkit"
 
 msgid "General"
 msgstr "常规"
@@ -141,8 +141,8 @@ msgstr "中键单击可切换电源模式"
 msgid "Helper not installed"
 msgstr "辅助程序未安装"
 
-msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
-msgstr "辅助程序未安装，请运行 IdeapadToolkit-Plasma 文件夹中的 install.sh。"
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
+msgstr "辅助程序未安装，请运行 ThinkToolkit 文件夹中的 install.sh。"
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "ideapad_laptop 内核驱动未加载，可尝试：sudo modprobe ideapad_laptop"
@@ -234,8 +234,8 @@ msgstr "手动转速"
 msgid "Max"
 msgstr "全速"
 
-msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
-msgstr "按温控曲线运行中（≥ %1 °C 强制满速），可在“配置 Ideapad Toolkit”中修改曲线节点。"
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Think Toolkit."
+msgstr "按温控曲线运行中（≥ %1 °C 强制满速），可在“配置 Think Toolkit”中修改曲线节点。"
 
 msgid "CPU: %1 °C · Fan: Auto"
 msgstr "CPU：%1 °C · 风扇：自动"

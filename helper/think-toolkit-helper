@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ideapad Toolkit helper for Linux / KDE Plasma.
+# Think Toolkit helper for Linux / KDE Plasma.
 #
 # Reads and writes the sysfs / firmware-attributes / efivarfs interfaces for:
 #   - Power mode (platform_profile)
@@ -13,14 +13,14 @@
 # every "set-*" command requires root and is meant to be run via pkexec.
 #
 # Usage:
-#   ideapad-toolkit-helper status
-#   ideapad-toolkit-helper set-profile <low-power|balanced|performance|...>
-#   ideapad-toolkit-helper set-charge  <Standard|Long_Life|Fast>
-#   ideapad-toolkit-helper set-usb-charging <0|1>
-#   ideapad-toolkit-helper set-usb-battery  <0|1>
-#   ideapad-toolkit-helper set-fn-lock      <0|1>
-#   ideapad-toolkit-helper set-flip-to-boot <0|1>
-#   ideapad-toolkit-helper set-fan          <0|100..6500>  (0 = BIOS auto, ThinkBook 0x68/0x6C EC port)
+#   think-toolkit-helper status
+#   think-toolkit-helper set-profile <low-power|balanced|performance|...>
+#   think-toolkit-helper set-charge  <Standard|Long_Life|Fast>
+#   think-toolkit-helper set-usb-charging <0|1>
+#   think-toolkit-helper set-usb-battery  <0|1>
+#   think-toolkit-helper set-fn-lock      <0|1>
+#   think-toolkit-helper set-flip-to-boot <0|1>
+#   think-toolkit-helper set-fan          <0|100..6500>  (0 = BIOS auto, ThinkBook 0x68/0x6C EC port)
 
 set -u
 export LC_ALL=C

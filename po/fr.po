@@ -1,16 +1,16 @@
-# French translation for the Ideapad Toolkit Plasma widget.
+# French translation for the Think Toolkit Plasma widget.
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Project-Id-Version: plasma_applet_com.github.flicker372.thinktoolkit\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Ideapad Toolkit"
-msgstr "Ideapad Toolkit"
+msgid "Think Toolkit"
+msgstr "Think Toolkit"
 
 msgid "General"
 msgstr "Général"
@@ -141,8 +141,8 @@ msgstr "Clic milieu pour changer de mode d'alimentation"
 msgid "Helper not installed"
 msgstr "Assistant non installé"
 
-msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
-msgstr "L'assistant n'est pas installé. Exécutez install.sh depuis IdeapadToolkit-Plasma."
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
+msgstr "L'assistant n'est pas installé. Exécutez install.sh depuis ThinkToolkit."
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "Le pilote noyau ideapad_laptop n'est pas chargé. Essayez : sudo modprobe ideapad_laptop"
@@ -234,7 +234,7 @@ msgstr "Manuel"
 msgid "Max"
 msgstr "Max"
 
-msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Think Toolkit."
 msgstr "Suit la courbe (pleine vitesse de sécurité à %1 °C). Modifiable dans la configuration."
 
 msgid "CPU: %1 °C · Fan: Auto"

@@ -1,5 +1,5 @@
 /*
- * Ideapad Toolkit for KDE Plasma 6
+ * Think Toolkit for KDE Plasma 6
  * SPDX-License-Identifier: MIT
  */
 import QtQuick
@@ -13,9 +13,9 @@ import org.kde.kirigami as Kirigami
 PlasmoidItem {
     id: root
 
-    readonly property string helperPath: "/usr/local/libexec/ideapad-toolkit-helper"
+    readonly property string helperPath: "/usr/local/libexec/think-toolkit-helper"
 
-    // ---- hardware state (filled from `ideapad-toolkit-helper status`) ----
+    // ---- hardware state (filled from `think-toolkit-helper status`) ----
     property bool loaded: false
     property bool helperMissing: false
     property bool driverPresent: true
@@ -449,7 +449,7 @@ PlasmoidItem {
     Plasmoid.icon: profile ? profileIcon(profile) : "battery-profile-balanced-symbolic"
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
-    toolTipMainText: i18n("Ideapad Toolkit")
+    toolTipMainText: i18n("Think Toolkit")
     toolTipSubText: {
         if (helperMissing) {
             return i18n("Helper not installed");

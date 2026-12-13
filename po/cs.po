@@ -1,16 +1,16 @@
-# Czech translation for the Ideapad Toolkit Plasma widget.
+# Czech translation for the Think Toolkit Plasma widget.
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Project-Id-Version: plasma_applet_com.github.flicker372.thinktoolkit\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-msgid "Ideapad Toolkit"
-msgstr "Ideapad Toolkit"
+msgid "Think Toolkit"
+msgstr "Think Toolkit"
 
 msgid "General"
 msgstr "Obecné"
@@ -141,8 +141,8 @@ msgstr "Prostředním kliknutím přepnete režim výkonu"
 msgid "Helper not installed"
 msgstr "Pomocný skript není nainstalován"
 
-msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
-msgstr "Pomocný skript není nainstalován. Spusťte install.sh ze složky IdeapadToolkit-Plasma."
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
+msgstr "Pomocný skript není nainstalován. Spusťte install.sh ze složky ThinkToolkit."
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "Ovladač jádra ideapad_laptop není načten. Zkuste: sudo modprobe ideapad_laptop"
@@ -234,7 +234,7 @@ msgstr "Ručně"
 msgid "Max"
 msgstr "Max"
 
-msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Think Toolkit."
 msgstr "Řídí se křivkou (nouzové plné otáčky při %1 °C). Body upravte v nastavení."
 
 msgid "CPU: %1 °C · Fan: Auto"

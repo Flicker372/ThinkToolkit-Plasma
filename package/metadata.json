@@ -3,19 +3,19 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Ideapad Toolkit contributors",
-                "Name[zh_CN]": "Ideapad Toolkit 贡献者"
+                "Name": "Think Toolkit contributors",
+                "Name[zh_CN]": "Think Toolkit 贡献者"
             }
         ],
         "Category": "System Information",
-        "Description": "Adjust Lenovo Ideapad power mode, battery charging mode and Always-on USB",
-        "Description[zh_CN]": "调整联想 Ideapad 的电源模式、电池充电模式与 USB 持续供电",
+        "Description": "Adjust Lenovo laptop power mode, battery charging mode, Always-on USB and EC fan speed",
+        "Description[zh_CN]": "调整联想笔记本的电源模式、电池充电模式、USB 持续供电与 EC 风扇转速",
         "EnabledByDefault": true,
         "Icon": "battery-profile-performance",
-        "Id": "com.github.flicker372.ideapadtoolkit",
+        "Id": "com.github.flicker372.thinktoolkit",
         "License": "MIT",
-        "Name": "Ideapad Toolkit",
-        "Name[zh_CN]": "Ideapad Toolkit",
+        "Name": "Think Toolkit",
+        "Name[zh_CN]": "Think Toolkit",
         "Version": "1.0.0",
         "Website": "https://github.com/Flicker372"
     },
