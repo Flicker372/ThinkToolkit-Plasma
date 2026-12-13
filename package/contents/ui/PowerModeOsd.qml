@@ -114,23 +114,23 @@ PlasmaCore.Dialog {
                 text: osdWindow.subtitleText
             }
         }
-    }
 
-    SequentialAnimation {
-        id: hideAnim
-        PauseAnimation { duration: 1500 }
-        NumberAnimation {
-            target: osdWindow
-            property: "opacity"
-            from: 1.0
-            to: 0.0
-            duration: Kirigami.Units.longDuration
-            easing.type: Easing.InQuad
-        }
-        ScriptAction {
-            script: {
-                osdWindow.visible = false;
-                osdWindow.opacity = 1.0;
+        SequentialAnimation {
+            id: hideAnim
+            PauseAnimation { duration: 1500 }
+            NumberAnimation {
+                target: osdWindow
+                property: "opacity"
+                from: 1.0
+                to: 0.0
+                duration: Kirigami.Units.longDuration
+                easing.type: Easing.InQuad
+            }
+            ScriptAction {
+                script: {
+                    osdWindow.visible = false;
+                    osdWindow.opacity = 1.0;
+                }
             }
         }
     }
