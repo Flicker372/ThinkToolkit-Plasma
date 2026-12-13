@@ -31,6 +31,10 @@ PlasmoidItem {
     property string superBoost: ""
     property bool pendingReboot: false
     property string laptopModel: ""
+    property string biosVersion: ""
+    property string cpuShort: ""
+    property string memGb: ""
+    property string vramGb: ""
     property string batteryCapacity: ""
     property string batteryStatus: ""
     property string batteryCycles: ""
@@ -160,6 +164,10 @@ PlasmoidItem {
         superBoost = map["super_boost"] || "";
         pendingReboot = map["pending_reboot"] === "1";
         laptopModel = map["laptop_model"] || "";
+        biosVersion = map["bios_version"] || "";
+        cpuShort = map["cpu_short"] || "";
+        memGb = map["mem_gb"] || "";
+        vramGb = map["vram_gb"] || "";
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
         batteryCycles = map["battery_cycles"] || "";

@@ -275,3 +275,9 @@ msgstr "Zdraví baterie %1 %"
 
 msgid "Cycles: %1"
 msgstr "Cykly: %1"
+
+msgid "BIOS %1"
+msgstr "BIOS %1"
+
+msgid "VRAM %1"
+msgstr "VRAM %1"

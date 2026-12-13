@@ -30,12 +30,48 @@ ColumnLayout {
     Layout.preferredHeight: implicitHeight
 
     // ---- header ----
-    Kirigami.Heading {
+    RowLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: Kirigami.Units.smallSpacing
-        level: 3
-        text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Think Toolkit")
-        elide: Text.ElideRight
+        spacing: Kirigami.Units.smallSpacing
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 3
+            text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Think Toolkit")
+            elide: Text.ElideRight
+        }
+
+        ColumnLayout {
+            visible: applet.cpuShort !== "" || applet.memGb !== "" || applet.biosVersion !== ""
+            spacing: 0
+
+            PlasmaComponents3.Label {
+                Layout.alignment: Qt.AlignRight
+                visible: text !== ""
+                font: Kirigami.Theme.smallFont
+                opacity: 0.75
+                text: {
+                    const parts = [];
+                    if (applet.cpuShort !== "") parts.push(applet.cpuShort);
+                    if (applet.memGb !== "") parts.push(applet.memGb);
+                    return parts.join(" · ");
+                }
+            }
+
+            PlasmaComponents3.Label {
+                Layout.alignment: Qt.AlignRight
+                visible: text !== ""
+                font: Kirigami.Theme.smallFont
+                opacity: 0.65
+                text: {
+                    const parts = [];
+                    if (applet.biosVersion !== "") parts.push(i18n("BIOS %1", applet.biosVersion));
+                    if (applet.vramGb !== "") parts.push(i18n("VRAM %1", applet.vramGb));
+                    return parts.join(" · ");
+                }
+            }
+        }
     }
 
     // ---- messages ----

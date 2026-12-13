@@ -275,3 +275,9 @@ msgstr "电池健康度 %1%"
 
 msgid "Cycles: %1"
 msgstr "循环 %1 次"
+
+msgid "BIOS %1"
+msgstr "BIOS %1"
+
+msgid "VRAM %1"
+msgstr "显存 %1"

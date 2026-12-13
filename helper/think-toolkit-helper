@@ -319,13 +319,57 @@ PYEOF
         echo "battery_design_wh="
     fi
 
-    local cpu_temp_mc fan_io fan_io_ok fan_io_reason laptop_model
+    local cpu_temp_mc fan_io fan_io_ok fan_io_reason laptop_model bios_ver
     laptop_model=$(read_laptop_model || true)
+    bios_ver=$(read_attr /sys/class/dmi/id/bios_version | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
     cpu_temp_mc=$(find_cpu_temp_mc || true)
     fan_io=$(check_fan_io)
     fan_io_ok=${fan_io%%|*}
     fan_io_reason=${fan_io#*|}
     echo "laptop_model=$laptop_model"
+    echo "bios_version=$bios_ver"
+    python3 - <<'PYEOF'
+import glob, re
+cpu = ""
+try:
+    for line in open("/proc/cpuinfo"):
+        if line.startswith("model name"):
+            cpu = line.split(":", 1)[1].strip()
+            break
+except Exception:
+    pass
+cpu_short = re.sub(r'\((?:R|TM|tm)\)', '', cpu)
+cpu_short = re.sub(r'\s+with\s+Radeon.*$', '', cpu_short)
+cpu_short = re.sub(r'\s+CPU\s+@.*$', '', cpu_short)
+cpu_short = re.sub(r'^(?:AMD|Intel)\s+', '', cpu_short)
+cpu_short = re.sub(r'^\d+th\s+Gen\s+Intel\s+', '', cpu_short)
+cpu_short = re.sub(r'\s+', ' ', cpu_short).strip()
+
+mem_gb = ""
+try:
+    for line in open("/proc/meminfo"):
+        if line.startswith("MemTotal:"):
+            kb = int(line.split()[1])
+            mem_gb = f"{round(kb / (1024 * 1024))} GB"
+            break
+except Exception:
+    pass
+
+vram_gb = ""
+for p in sorted(glob.glob("/sys/class/drm/card*/device/mem_info_vram_total")):
+    try:
+        b = int(open(p).read().strip())
+        if b > 0:
+            gb = b / (1024 ** 3)
+            vram_gb = f"{gb:.0f}G" if abs(gb - round(gb)) < 0.1 else f"{gb:.1f}G"
+            break
+    except Exception:
+        pass
+
+print(f"cpu_short={cpu_short}")
+print(f"mem_gb={mem_gb}")
+print(f"vram_gb={vram_gb}")
+PYEOF
     echo "cpu_temp_mc=$cpu_temp_mc"
     echo "fan_io_available=$fan_io_ok"
     echo "fan_io_reason=$fan_io_reason"
