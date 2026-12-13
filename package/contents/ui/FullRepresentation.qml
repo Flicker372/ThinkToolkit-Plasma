@@ -17,7 +17,6 @@ ColumnLayout {
     readonly property bool hasLockedAttr: applet.usbCharging === "locked"
                                           || applet.usbChargingBattery === "locked"
                                           || applet.flipToBoot === "locked"
-                                          || applet.superBoost === "locked"
     readonly property bool hasOtherSection: applet.usbCharging !== ""
                                             || applet.usbChargingBattery !== ""
                                             || applet.flipToBoot !== ""
@@ -68,7 +67,7 @@ ColumnLayout {
 
     Kirigami.InlineMessage {
         Layout.fillWidth: true
-        visible: applet.pendingReboot || applet.superBoostPendingReboot
+        visible: applet.pendingReboot
         type: Kirigami.MessageType.Information
         text: i18n("BIOS settings have pending changes that require a reboot to take effect.")
     }
@@ -122,28 +121,25 @@ ColumnLayout {
         }
     }
 
-    PlasmaComponents3.Switch {
-        visible: applet.superBoost !== ""
-        enabled: applet.superBoost !== "locked" && !applet.superBoostReadOnly
+    RowLayout {
+        visible: applet.superBoost === "0" || applet.superBoost === "1"
         Layout.fillWidth: true
-        text: applet.superBoostReadOnly
-              ? i18n("Super Boost (BIOS read-only)")
-              : i18n("Super Boost")
-        checked: applet.superBoost === "1"
-        onToggled: {
-            applet.setSuperBoost(checked);
-            checked = Qt.binding(() => applet.superBoost === "1");
-        }
-    }
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.smallSpacing
 
-    PlasmaComponents3.Label {
-        visible: applet.superBoost !== ""
-        Layout.fillWidth: true
-        Layout.leftMargin: Kirigami.Units.gridUnit * 2
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        text: i18n("Enhances Extreme Performance mode (higher power limit, requires reboot).")
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            text: i18n("Super Boost (BIOS)")
+            elide: Text.ElideRight
+        }
+
+        PlasmaComponents3.Button {
+            enabled: false
+            checkable: true
+            checked: applet.superBoost === "1"
+            icon.name: "battery-profile-performance-symbolic"
+            text: applet.superBoost === "1" ? i18n("Enabled (BIOS)") : i18n("Disabled (BIOS)")
+        }
     }
 
     // ---- charging mode ----

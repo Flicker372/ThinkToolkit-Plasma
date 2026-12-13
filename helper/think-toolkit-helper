@@ -20,7 +20,6 @@
 #   think-toolkit-helper set-usb-battery  <0|1>
 #   think-toolkit-helper set-fn-lock      <0|1>
 #   think-toolkit-helper set-flip-to-boot <0|1>
-#   think-toolkit-helper set-super-boost  <0|1>  (GQCN*/HFCN* BIOS Setup, reboot required)
 #   think-toolkit-helper set-fan          <0|100..6500>  (0 = BIOS auto, ThinkBook 0x68/0x6C EC port)
 
 set -u
@@ -386,53 +385,6 @@ PYEOF
     [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF${err:+ ($err)}" 5
 }
 
-cmd_set_super_boost() {
-    local value=${1:-} off
-    case $value in 0|1) ;; *) die "value must be 0 or 1" 2 ;; esac
-    off=$(find_super_boost_offset) || die "Super Boost NVRAM offset is not verified for this BIOS version" 2
-    [ -f "$EFIVAR_SETUP" ] || die "UEFI Setup variable not found" 2
-    [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
-
-    local was_immutable=0 err="" rc=0
-    if command -v lsattr >/dev/null 2>&1 && lsattr "$EFIVAR_SETUP" 2>/dev/null | grep -Eq '^[^ ]*i[^ ]* '; then
-        was_immutable=1
-        if ! err=$(chattr -i "$EFIVAR_SETUP" 2>&1); then
-            die "failed to clear immutable flag on $EFIVAR_SETUP${err:+ ($err)}" 5
-        fi
-    fi
-
-    err=$(python3 - "$EFIVAR_SETUP" "$off" "$value" 2>&1 <<'PYEOF'
-import os, sys
-path, off, val = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-with open(path, "rb") as f:
-    old = f.read()
-if len(old) != 704:
-    raise ValueError(f"unexpected Setup size {len(old)} (expected 704)")
-buf = bytearray(old)
-buf[4 + off] = val
-fd = os.open(path, os.O_WRONLY)
-try:
-    os.write(fd, bytes(buf))
-finally:
-    os.close(fd)
-PYEOF
-    ) || rc=$?
-
-    if [ "$was_immutable" -eq 1 ]; then
-        chattr +i "$EFIVAR_SETUP" 2>/dev/null || true
-    fi
-    if [ "$rc" -ne 0 ]; then
-        case "$err" in
-            *"Permission denied"*|*"Operation not permitted"*)
-                die "BIOS refused modifying Setup variable ($err). Change Super Boost in BIOS Setup." 6
-                ;;
-            *)
-                die "failed to write $EFIVAR_SETUP${err:+ ($err)}" 5
-                ;;
-        esac
-    fi
-}
-
 cmd_set_fan() {
     local rpm=${1:-}
     [[ "$rpm" =~ ^[0-9]+$ ]] || die "RPM must be a non-negative integer (0 for auto, or 100..6500)" 2
@@ -479,7 +431,6 @@ case ${1:-} in
     set-usb-battery)  cmd_set_usb_battery "${2:-}" ;;
     set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
     set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
-    set-super-boost)  cmd_set_super_boost "${2:-}" ;;
     set-fan)          cmd_set_fan "${2:-}" ;;
-    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-super-boost <0|1> | set-fan <0|rpm>" 2 ;;
+    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
 esac

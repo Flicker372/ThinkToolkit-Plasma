@@ -7,7 +7,7 @@
 | 功能 | Linux 接口 |
 | --- | --- |
 | 电源模式（省电 / 智能 / 野兽） | `/sys/firmware/acpi/platform_profile` 或 `/sys/class/platform-profile/*/profile` |
-| 超野兽模式（Super Boost） | UEFI `Setup-a04a27f4-df00-4d42-b552-39511302113d`（已通过 IFR 验证：`GQCN*` 偏移 `0x0268`，`HFCN*` 偏移 `0x0259`，需重启生效） |
+| 超野兽模式（Super Boost，只读展示） | UEFI `Setup-a04a27f4-df00-4d42-b552-39511302113d`（已通过 IFR 验证：`GQCN*` 偏移 `0x0268`，`HFCN*` 偏移 `0x0259`，固件写保护仅支持展示） |
 | 电池充电模式（正常 / 养护 / 快充） | `/sys/class/power_supply/BAT*/charge_types`（旧内核回退到 `conservation_mode`） |
 | USB 持续供电 | `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:*/usb_charging`（或 `thinklmi/AlwaysOnUSB`） |
 | 电池模式 USB 持续供电 | `/sys/class/firmware-attributes/thinklmi/attributes/ChargeInBatteryMode` |
@@ -50,7 +50,6 @@ pkexec /usr/local/libexec/think-toolkit-helper set-charge Long_Life      # Stand
 pkexec /usr/local/libexec/think-toolkit-helper set-usb-charging 1
 pkexec /usr/local/libexec/think-toolkit-helper set-usb-battery 1
 pkexec /usr/local/libexec/think-toolkit-helper set-flip-to-boot 1
-pkexec /usr/local/libexec/think-toolkit-helper set-super-boost 1           # 需重启生效，仅限已验证的 GQCN*/HFCN* BIOS
 pkexec /usr/local/libexec/think-toolkit-helper set-fn-lock 0
 pkexec /usr/local/libexec/think-toolkit-helper set-fan 3500              # 0 = 交还 BIOS 自动，或 100..6500 RPM
 ```

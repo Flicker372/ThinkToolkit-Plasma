@@ -258,14 +258,11 @@ msgstr "Canlı tutma yazma aralığı (sn, 0=kapalı):"
 msgid "Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite."
 msgstr "Bazı ThinkBook modelleri (15 G3 ACL gibi) yenilenmezse ~10–15 sn sonra BIOS otomatiğe döner. Hızı kilitlemek için 5 sn ayarlayın."
 
-msgid "Super Boost"
-msgstr "Super Boost"
+msgid "Super Boost (BIOS)"
+msgstr "Super Boost (BIOS)"
 
-msgid "Super Boost (BIOS read-only)"
-msgstr "Super Boost (BIOS salt okunur)"
+msgid "Enabled (BIOS)"
+msgstr "Etkin (BIOS)"
 
-msgid "Enhances Extreme Performance mode (higher power limit, requires reboot)."
-msgstr "Maksimum Performans modunu güçlendirir (yeniden başlatma gerekir)."
-
-msgid "Your laptop BIOS does not allow modifying Super Boost from the OS. Change it in BIOS Setup."
-msgstr "BIOS, Super Boost ayarının işletim sisteminden değiştirilmesine izin vermiyor. BIOS ayarlarından değiştirin."
+msgid "Disabled (BIOS)"
+msgstr "Devre dışı (BIOS)"
