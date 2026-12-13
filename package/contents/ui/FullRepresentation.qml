@@ -30,24 +30,12 @@ ColumnLayout {
     Layout.preferredHeight: implicitHeight
 
     // ---- header ----
-    RowLayout {
+    Kirigami.Heading {
         Layout.fillWidth: true
         Layout.bottomMargin: Kirigami.Units.smallSpacing
-
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
-            text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Think Toolkit")
-            elide: Text.ElideRight
-        }
-
-        PlasmaComponents3.Label {
-            visible: Plasmoid.configuration.showBatteryStatus && applet.batteryCapacity !== ""
-            text: applet.batteryStatus
-                  ? i18n("Battery %1% · %2", applet.batteryCapacity, applet.batteryStatusName(applet.batteryStatus))
-                  : i18n("Battery %1%", applet.batteryCapacity)
-            opacity: 0.7
-        }
+        level: 3
+        text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Think Toolkit")
+        elide: Text.ElideRight
     }
 
     // ---- messages ----
@@ -190,6 +178,17 @@ ColumnLayout {
             default: return "";
             }
         }
+    }
+
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        visible: Plasmoid.configuration.showBatteryStatus && applet.batteryCapacity !== ""
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: applet.batteryStatus
+              ? i18n("Battery %1% · %2", applet.batteryCapacity, applet.batteryStatusName(applet.batteryStatus))
+              : i18n("Battery %1%", applet.batteryCapacity)
     }
 
     PlasmaComponents3.Label {

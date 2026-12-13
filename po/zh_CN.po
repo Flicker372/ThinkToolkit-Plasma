@@ -22,7 +22,7 @@ msgid "Appearance:"
 msgstr "外观："
 
 msgid "Show battery percentage and status in popup"
-msgstr "在弹窗标题栏显示电池电量与状态"
+msgstr "在弹窗中显示电池电量与状态"
 
 msgid "Battery %1%"
 msgstr "电池 %1%"
