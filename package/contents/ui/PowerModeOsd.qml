@@ -1,5 +1,7 @@
 /*
  * Centered on-screen display (OSD) for power mode changes (e.g. Fn+Q).
+ * Uses PlasmaCore.Dialog so background translucency, contrast and blur
+ * automatically follow KDE's compositor / desktop theme settings.
  * SPDX-License-Identifier: MIT
  */
 import QtQuick
@@ -11,7 +13,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.layershell as LayerShellQt
 
-PlasmaCore.Window {
+PlasmaCore.Dialog {
     id: osdWindow
 
     property var applet
@@ -23,8 +25,11 @@ PlasmaCore.Window {
     property color accentColor: Kirigami.Theme.textColor
 
     visible: false
-    flags: Qt.FramelessWindowHint | Qt.ToolTip | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
-    backgroundHints: PlasmaCore.Window.StandardBackground
+    type: PlasmaCore.Dialog.OnScreenDisplay
+    location: PlasmaCore.Types.Floating
+    backgroundHints: PlasmaCore.Dialog.StandardBackground
+    outputOnly: true
+    hideOnWindowDeactivate: false
 
     LayerShellQt.Window.layer: LayerShellQt.Window.LayerOverlay
     LayerShellQt.Window.anchors: LayerShellQt.Window.AnchorNone
@@ -35,10 +40,6 @@ PlasmaCore.Window {
 
     x: Math.round((Screen.width - width) / 2)
     y: Math.round((Screen.height - height) / 2)
-
-    width: Math.max(Kirigami.Units.gridUnit * 10,
-                    osdContent.implicitWidth + leftPadding + rightPadding + Kirigami.Units.largeSpacing * 2)
-    height: osdContent.implicitHeight + topPadding + bottomPadding + Kirigami.Units.largeSpacing * 2
 
     function profileColor(p) {
         switch (p) {
@@ -72,40 +73,46 @@ PlasmaCore.Window {
         hideAnim.restart();
     }
 
-    mainItem: ColumnLayout {
-        id: osdContent
-        spacing: Kirigami.Units.smallSpacing
+    mainItem: Item {
+        implicitWidth: Math.max(Kirigami.Units.gridUnit * 10, osdContent.implicitWidth + Kirigami.Units.largeSpacing * 2)
+        implicitHeight: osdContent.implicitHeight + Kirigami.Units.largeSpacing * 2
 
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Kirigami.Units.smallSpacing
-            implicitWidth: Kirigami.Units.iconSizes.huge
-            implicitHeight: Kirigami.Units.iconSizes.huge
+        ColumnLayout {
+            id: osdContent
+            anchors.centerIn: parent
+            spacing: Kirigami.Units.smallSpacing
 
-            Kirigami.Icon {
-                anchors.fill: parent
-                source: osdWindow.iconName
-                color: osdWindow.accentColor
-                isMask: true
+            Item {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                implicitWidth: Kirigami.Units.iconSizes.huge
+                implicitHeight: Kirigami.Units.iconSizes.huge
+
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    source: osdWindow.iconName
+                    color: osdWindow.accentColor
+                    isMask: true
+                }
             }
-        }
 
-        Kirigami.Heading {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.leftMargin: Kirigami.Units.smallSpacing
-            Layout.rightMargin: Kirigami.Units.smallSpacing
-            level: 3
-            text: osdWindow.titleText
-            horizontalAlignment: Text.AlignHCenter
-        }
+            Kirigami.Heading {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.leftMargin: Kirigami.Units.smallSpacing
+                Layout.rightMargin: Kirigami.Units.smallSpacing
+                level: 3
+                text: osdWindow.titleText
+                horizontalAlignment: Text.AlignHCenter
+            }
 
-        PlasmaComponents3.Label {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: Kirigami.Units.smallSpacing
-            visible: osdWindow.subtitleText !== ""
-            font: Kirigami.Theme.smallFont
-            opacity: 0.75
-            text: osdWindow.subtitleText
+            PlasmaComponents3.Label {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: Kirigami.Units.smallSpacing
+                visible: osdWindow.subtitleText !== ""
+                font: Kirigami.Theme.smallFont
+                opacity: 0.75
+                text: osdWindow.subtitleText
+            }
         }
     }
 
