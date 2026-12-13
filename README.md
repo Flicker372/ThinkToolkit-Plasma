@@ -57,4 +57,4 @@ pkexec /usr/local/libexec/ideapad-toolkit-helper set-fan 3500           # 0 = �
 
 - Plasma 自带的电池小部件也能切换电源模式（通过 power-profiles-daemon），两者会保持同步。
 - 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示；ThinkBook 15 G3 ACL 上 `ChargeInBatteryMode` 写入会返回 `Access Denied`（BIOS 只读）。
-- **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线与非对称滞后防抖（升温快、降温慢）及高温安全满速保护。如不希望使用，可在“配置 Ideapad Toolkit → 风扇控制”中关闭。
+- **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线、非对称滞后防抖、高温安全满速保护，以及定时保活续写（默认 `5 s`，防止 ThinkBook 15 G3 ACL 约 10–15 秒后被 BIOS 自动接管）。如不希望使用，可在“配置 Ideapad Toolkit → 风扇控制”中关闭或将保活间隔设为 `0`。

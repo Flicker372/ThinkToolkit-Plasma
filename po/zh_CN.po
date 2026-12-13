@@ -251,3 +251,9 @@ msgstr "风扇：温控曲线"
 
 msgid "Fan: Max (%1 RPM)"
 msgstr "风扇：全速 (%1 RPM)"
+
+msgid "Keep-alive rewrite interval (s, 0=off):"
+msgstr "保活续写间隔（秒，0=关闭）："
+
+msgid "Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite."
+msgstr "部分 ThinkBook 机型（如 15 G3 ACL）在约 10–15 秒后会自动被 BIOS 接管降速，设为 5 秒可定时续写锁定转速；若机型重写会掉转可设为 0。"

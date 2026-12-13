@@ -18,6 +18,7 @@ KCM.SimpleKCM {
     property alias cfg_downHysteresisRpm: downHystSpin.value
     property alias cfg_upMinIntervalSec: upIntSpin.value
     property alias cfg_downMinIntervalSec: downIntSpin.value
+    property alias cfg_fanKeepAliveSec: keepAliveSpin.value
     property string cfg_fanCurve: "30:35,50:50,60:65,70:80,80:95,90:100"
 
     property var points: [
@@ -216,6 +217,22 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Ramp-down min interval (s):")
             from: 5
             to: 300
+        }
+
+        QQC2.SpinBox {
+            id: keepAliveSpin
+            enabled: enableFanCheck.checked
+            Kirigami.FormData.label: i18n("Keep-alive rewrite interval (s, 0=off):")
+            from: 0
+            to: 60
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.75
+            text: i18n("Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite.")
         }
     }
 }

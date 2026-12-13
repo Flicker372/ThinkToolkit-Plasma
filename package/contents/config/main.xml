@@ -40,6 +40,9 @@
     <entry name="downMinIntervalSec" type="Int">
       <default>30</default>
     </entry>
+    <entry name="fanKeepAliveSec" type="Int">
+      <default>5</default>
+    </entry>
     <entry name="fanCurve" type="String">
       <default>30:35,50:50,60:65,70:80,80:95,90:100</default>
     </entry>

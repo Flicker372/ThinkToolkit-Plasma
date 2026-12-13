@@ -251,3 +251,9 @@ msgstr "Ventilátor: Křivka"
 
 msgid "Fan: Max (%1 RPM)"
 msgstr "Ventilátor: Max (%1 RPM)"
+
+msgid "Keep-alive rewrite interval (s, 0=off):"
+msgstr "Interval udržovacího přepisu (s, 0=vyp.):"
+
+msgid "Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite."
+msgstr "Některé modely ThinkBook (např. 15 G3 ACL) se po 10–15 s vrátí k BIOS auto bez obnovování. Nastavte 5 s pro udržení otáček."

@@ -39,6 +39,8 @@ PlasmoidItem {
     property int targetFanRpm: 0
     property int lastWrittenFanRpm: -1
     property double lastFanWriteMs: 0
+    property bool fanWriteInFlight: false
+    property int queuedFanRpm: -1
     property string errorText: ""
     property int pendingWrites: 0
 
@@ -318,26 +320,44 @@ PlasmoidItem {
         return raw === 0 ? 0 : Math.max(1000, Math.min(maxRpm, raw));
     }
 
-    function writeFanRpm(rpm) {
+    function writeFanRpm(rpm, isKeepAlive) {
         if (!fanIoAvailable) {
             return;
         }
         const val = Math.max(0, Math.min(6500, Math.round(rpm / 100) * 100));
+        if (fanWriteInFlight) {
+            if (!isKeepAlive) {
+                queuedFanRpm = val;
+            }
+            return;
+        }
         errorText = "";
+        fanWriteInFlight = true;
         executable.run("pkexec " + helperPath + " set-fan " + val, (code, stdout, stderr) => {
+            fanWriteInFlight = false;
             if (code !== 0) {
+                queuedFanRpm = -1;
                 if (code === 126) {
                     errorText = i18n("Authentication was cancelled.");
                 } else {
                     errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
                 }
-                if (fanControlMode === "curve") {
+                if (fanControlMode === "curve" || fanControlMode === "manual") {
                     fanControlMode = "auto";
+                    targetFanRpm = 0;
+                    lastWrittenFanRpm = -1;
                 }
-            } else {
-                lastWrittenFanRpm = val;
-                lastFanWriteMs = Date.now();
-                targetFanRpm = val;
+                return;
+            }
+            lastWrittenFanRpm = val;
+            lastFanWriteMs = Date.now();
+            targetFanRpm = val;
+            if (queuedFanRpm >= 0) {
+                const next = queuedFanRpm;
+                queuedFanRpm = -1;
+                if (next !== val) {
+                    writeFanRpm(next, false);
+                }
             }
         });
     }
@@ -399,6 +419,22 @@ PlasmoidItem {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
+    }
+
+    Timer {
+        id: fanKeepAliveTimer
+        interval: Math.max(2, Plasmoid.configuration.fanKeepAliveSec) * 1000
+        running: Plasmoid.configuration.enableEcFanControl
+                 && root.fanIoAvailable
+                 && Plasmoid.configuration.fanKeepAliveSec > 0
+                 && (root.fanControlMode === "manual" || root.fanControlMode === "curve")
+                 && root.targetFanRpm > 0
+        repeat: true
+        onTriggered: {
+            if (Date.now() - root.lastFanWriteMs >= 1500) {
+                root.writeFanRpm(root.targetFanRpm, true);
+            }
+        }
     }
 
     onExpandedChanged: {
