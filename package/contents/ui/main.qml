@@ -38,6 +38,7 @@ PlasmoidItem {
     property string batteryCapacity: ""
     property string batteryStatus: ""
     property string batteryCycles: ""
+    property string batteryPowerW: ""
     property string batteryHealthPct: ""
     property string batteryFullWh: ""
     property string batteryDesignWh: ""
@@ -171,6 +172,7 @@ PlasmoidItem {
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
         batteryCycles = map["battery_cycles"] || "";
+        batteryPowerW = map["battery_power_w"] || "";
         batteryHealthPct = map["battery_health_pct"] || "";
         batteryFullWh = map["battery_full_wh"] || "";
         batteryDesignWh = map["battery_design_wh"] || "";

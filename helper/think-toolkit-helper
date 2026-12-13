@@ -295,6 +295,13 @@ def rd(name):
 
 cyc = rd("cycle_count")
 print(f"battery_cycles={cyc if cyc is not None and cyc >= 0 else ''}")
+pw = rd("power_now")
+if pw is None:
+    cur, volt = rd("current_now"), rd("voltage_now")
+    if cur is not None and volt is not None:
+        pw = abs(cur) * abs(volt) // 1000000
+w_str = f"{abs(pw) / 1e6:.1f}" if (pw is not None and abs(pw) >= 50000) else ""
+print(f"battery_power_w={w_str}")
 ef, ed = rd("energy_full"), rd("energy_full_design")
 cf, cd = rd("charge_full"), rd("charge_full_design")
 if ef and ed and ed > 0:
@@ -314,6 +321,7 @@ PYEOF
         echo "battery_capacity="
         echo "battery_status="
         echo "battery_cycles="
+        echo "battery_power_w="
         echo "battery_health_pct="
         echo "battery_full_wh="
         echo "battery_design_wh="

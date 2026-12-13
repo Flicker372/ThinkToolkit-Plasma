@@ -281,3 +281,6 @@ msgstr "BIOS %1"
 
 msgid "VRAM %1"
 msgstr "显存 %1"
+
+msgid "%1 W"
+msgstr "%1 W"

@@ -222,9 +222,15 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         font: Kirigami.Theme.smallFont
         opacity: 0.7
-        text: applet.batteryStatus
-              ? i18n("Battery %1% · %2", applet.batteryCapacity, applet.batteryStatusName(applet.batteryStatus))
-              : i18n("Battery %1%", applet.batteryCapacity)
+        text: {
+            let line = applet.batteryStatus
+                       ? i18n("Battery %1% · %2", applet.batteryCapacity, applet.batteryStatusName(applet.batteryStatus))
+                       : i18n("Battery %1%", applet.batteryCapacity);
+            if (applet.batteryPowerW !== "") {
+                line += " · " + i18n("%1 W", applet.batteryPowerW);
+            }
+            return line;
+        }
     }
 
     PlasmaComponents3.Label {
