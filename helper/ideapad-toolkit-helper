@@ -113,12 +113,25 @@ read_thinklmi_bool() {
 }
 
 write_thinklmi_bool() {
-    local attr=$1 value=$2 attr_dir="$THINKLMI/attributes/$1"
+    local attr=$1 value=$2 attr_dir="$THINKLMI/attributes/$1" val_str err rc=0
     [ -n "$THINKLMI" ] && [ -d "$attr_dir" ] || die "$attr attribute not found" 2
+    [ -e "$attr_dir/current_value" ] || die "$attr_dir/current_value does not exist" 3
+    [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
     case $value in
-        1) write_attr "$attr_dir/current_value" "Enable" ;;
-        0) write_attr "$attr_dir/current_value" "Disable" ;;
+        1) val_str="Enable" ;;
+        0) val_str="Disable" ;;
     esac
+    if ! err=$(printf '%s' "$val_str" > "$attr_dir/current_value" 2>&1); then
+        err=${err##*: }
+        case "$err" in
+            *"Permission denied"*|*"Operation not supported"*)
+                die "BIOS refused changing $attr ($err). On this model it can only be changed in BIOS Setup." 6
+                ;;
+            *)
+                die "failed to write '$val_str' to $attr_dir/current_value${err:+ ($err)}" 5
+                ;;
+        esac
+    fi
 }
 
 read_flip_to_boot() {

@@ -237,9 +237,13 @@ ColumnLayout {
 
     PlasmaComponents3.Switch {
         visible: applet.usbChargingBattery !== ""
-        enabled: applet.usbCharging === "1" && applet.usbChargingBattery !== "locked"
+        enabled: applet.usbCharging === "1"
+                 && applet.usbChargingBattery !== "locked"
+                 && !applet.usbChargingBatteryReadOnly
         Layout.fillWidth: true
-        text: i18n("Always on USB on battery")
+        text: applet.usbChargingBatteryReadOnly
+              ? i18n("Always on USB on battery (BIOS read-only)")
+              : i18n("Always on USB on battery")
         checked: applet.usbChargingBattery === "1"
         onToggled: {
             applet.setUsbChargingBattery(checked);

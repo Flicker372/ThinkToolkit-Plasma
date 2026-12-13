@@ -96,6 +96,12 @@ msgstr "Dizüstü bilgisayar uyku modunda veya kapalıyken USB aygıtlarını ş
 msgid "Always on USB on battery"
 msgstr "USB Sürekli Güç (Pil)"
 
+msgid "Always on USB on battery (BIOS read-only)"
+msgstr "USB Sürekli Güç (Pil, BIOS salt okunur)"
+
+msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
+msgstr "BIOS bu ayarın işletim sisteminden değiştirilmesine izin vermiyor. BIOS ayarlarından değiştirin."
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "Pille çalışırken bile USB şarjına izin ver."
 

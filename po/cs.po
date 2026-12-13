@@ -96,6 +96,12 @@ msgstr "Nabíjet USB zařízení, když notebook spí nebo je vypnutý."
 msgid "Always on USB on battery"
 msgstr "USB vždy zapnuté i na baterii"
 
+msgid "Always on USB on battery (BIOS read-only)"
+msgstr "USB vždy zapnuté i na baterii (BIOS jen pro čtení)"
+
+msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
+msgstr "BIOS tohoto notebooku neumožňuje změnu z OS. Změňte nastavení v BIOSu."
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "Povolit nabíjení USB i při napájení z baterie."
 

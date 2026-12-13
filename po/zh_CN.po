@@ -96,6 +96,12 @@ msgstr "笔记本睡眠或关机时仍为 USB 设备充电。"
 msgid "Always on USB on battery"
 msgstr "电池模式 USB 持续供电"
 
+msgid "Always on USB on battery (BIOS read-only)"
+msgstr "电池模式 USB 持续供电（BIOS 只读）"
+
+msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
+msgstr "当前机型 BIOS 不允许在系统内修改“电池模式 USB 持续供电”，请在开机进 BIOS 设置中更改。"
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "即使仅使用电池供电时也允许为 USB 设备充电。"
 

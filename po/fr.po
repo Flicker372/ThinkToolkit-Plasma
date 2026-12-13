@@ -96,6 +96,12 @@ msgstr "Charger les appareils USB en veille ou hors tension."
 msgid "Always on USB on battery"
 msgstr "USB toujours activé sur batterie"
 
+msgid "Always on USB on battery (BIOS read-only)"
+msgstr "USB toujours activé sur batterie (BIOS en lecture seule)"
+
+msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
+msgstr "Le BIOS ne permet pas de modifier ce paramètre depuis le système. Modifiez-le dans le BIOS."
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "Autoriser la charge USB même sur batterie."
 

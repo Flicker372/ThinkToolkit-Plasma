@@ -25,6 +25,7 @@ PlasmoidItem {
     property var chargeTypeChoices: []
     property string usbCharging: ""
     property string usbChargingBattery: ""
+    property bool usbChargingBatteryReadOnly: false
     property string fnLock: ""
     property string flipToBoot: ""
     property bool pendingReboot: false
@@ -213,7 +214,26 @@ PlasmoidItem {
 
     function setUsbChargingBattery(on) {
         const v = on ? "1" : "0";
-        applySetting("set-usb-battery", v, () => { usbChargingBattery = v; });
+        if (!/^[01]$/.test(v)) {
+            return;
+        }
+        errorText = "";
+        usbChargingBattery = v;
+        pendingWrites++;
+        executable.run("pkexec " + helperPath + " set-usb-battery " + v, (code, stdout, stderr) => {
+            pendingWrites--;
+            if (code !== 0) {
+                if (code === 126) {
+                    errorText = i18n("Authentication was cancelled.");
+                } else if (code === 6) {
+                    usbChargingBatteryReadOnly = true;
+                    errorText = i18n("Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup.");
+                } else {
+                    errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
+                }
+            }
+            refresh();
+        });
     }
 
     function setFnLock(on) {
