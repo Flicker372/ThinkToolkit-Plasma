@@ -55,7 +55,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: applet.loaded && applet.helperMissing
         type: Kirigami.MessageType.Warning
-        text: i18n("The helper is not installed. Run install.sh from the ThinkToolkit folder.")
+        text: i18n("The helper is not installed. Run install.sh from the ThinkToolkit-Plasma folder.")
     }
 
     Kirigami.InlineMessage {

@@ -141,8 +141,8 @@ msgstr "Güç modunu değiştirmek için orta tıklayın"
 msgid "Helper not installed"
 msgstr "Yardımcı program kurulu değil"
 
-msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
-msgstr "Yardımcı program kurulu değil. ThinkToolkit klasöründen install.sh çalıştırın."
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit-Plasma folder."
+msgstr "Yardımcı program kurulu değil. ThinkToolkit-Plasma klasöründen install.sh çalıştırın."
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "ideapad_laptop çekirdek sürücüsü yüklü değil. Deneyin: sudo modprobe ideapad_laptop"

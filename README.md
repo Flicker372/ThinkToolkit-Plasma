@@ -1,4 +1,4 @@
-# Think Toolkit
+# ThinkToolkit-Plasma
 
 基于 [Ideapad Toolkit](https://github.com/havlif/IdeapadToolkit) 思路重写的 KDE Plasma 6 小部件，面向联想 ThinkBook / IdeaPad，支持放到系统托盘、面板或桌面上。
 
@@ -19,7 +19,7 @@
 ## 安装
 
 ```bash
-cd ThinkToolkit
+cd ThinkToolkit-Plasma
 ./install.sh
 ```
 

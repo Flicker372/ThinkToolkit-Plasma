@@ -141,8 +141,8 @@ msgstr "中键单击可切换电源模式"
 msgid "Helper not installed"
 msgstr "辅助程序未安装"
 
-msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
-msgstr "辅助程序未安装，请运行 ThinkToolkit 文件夹中的 install.sh。"
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit-Plasma folder."
+msgstr "辅助程序未安装，请运行 ThinkToolkit-Plasma 文件夹中的 install.sh。"
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "ideapad_laptop 内核驱动未加载，可尝试：sudo modprobe ideapad_laptop"

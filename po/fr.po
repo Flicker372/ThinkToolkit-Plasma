@@ -141,8 +141,8 @@ msgstr "Clic milieu pour changer de mode d'alimentation"
 msgid "Helper not installed"
 msgstr "Assistant non installé"
 
-msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
-msgstr "L'assistant n'est pas installé. Exécutez install.sh depuis ThinkToolkit."
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit-Plasma folder."
+msgstr "L'assistant n'est pas installé. Exécutez install.sh depuis ThinkToolkit-Plasma."
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "Le pilote noyau ideapad_laptop n'est pas chargé. Essayez : sudo modprobe ideapad_laptop"

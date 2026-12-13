@@ -141,8 +141,8 @@ msgstr "Prostředním kliknutím přepnete režim výkonu"
 msgid "Helper not installed"
 msgstr "Pomocný skript není nainstalován"
 
-msgid "The helper is not installed. Run install.sh from the ThinkToolkit folder."
-msgstr "Pomocný skript není nainstalován. Spusťte install.sh ze složky ThinkToolkit."
+msgid "The helper is not installed. Run install.sh from the ThinkToolkit-Plasma folder."
+msgstr "Pomocný skript není nainstalován. Spusťte install.sh ze složky ThinkToolkit-Plasma."
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "Ovladač jádra ideapad_laptop není načten. Zkuste: sudo modprobe ideapad_laptop"
