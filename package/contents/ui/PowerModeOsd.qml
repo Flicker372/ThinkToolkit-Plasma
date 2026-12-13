@@ -1,0 +1,130 @@
+/*
+ * Centered on-screen display (OSD) for power mode changes (e.g. Fn+Q).
+ * SPDX-License-Identifier: MIT
+ */
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Window
+
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PlasmaComponents3
+import org.kde.kirigami as Kirigami
+import org.kde.layershell as LayerShellQt
+
+PlasmaCore.Window {
+    id: osdWindow
+
+    property var applet
+
+    property string currentProfile: ""
+    property string iconName: "battery-profile-balanced-symbolic"
+    property string titleText: ""
+    property string subtitleText: ""
+    property color accentColor: Kirigami.Theme.textColor
+
+    visible: false
+    flags: Qt.FramelessWindowHint | Qt.ToolTip | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+    backgroundHints: PlasmaCore.Window.StandardBackground
+
+    LayerShellQt.Window.layer: LayerShellQt.Window.LayerOverlay
+    LayerShellQt.Window.anchors: LayerShellQt.Window.AnchorNone
+    LayerShellQt.Window.keyboardInteractivity: LayerShellQt.Window.KeyboardInteractivityNone
+    LayerShellQt.Window.wantsToBeOnActiveScreen: true
+    LayerShellQt.Window.activateOnShow: false
+    LayerShellQt.Window.scope: "osd"
+
+    x: Math.round((Screen.width - width) / 2)
+    y: Math.round((Screen.height - height) / 2)
+
+    width: Math.max(Kirigami.Units.gridUnit * 10,
+                    osdContent.implicitWidth + leftPadding + rightPadding + Kirigami.Units.largeSpacing * 2)
+    height: osdContent.implicitHeight + topPadding + bottomPadding + Kirigami.Units.largeSpacing * 2
+
+    function profileColor(p) {
+        switch (p) {
+        case "low-power":
+        case "quiet":
+        case "cool":
+            return Kirigami.Theme.positiveTextColor;
+        case "performance":
+        case "balanced-performance":
+            return (applet && applet.superBoost === "1")
+                   ? Kirigami.Theme.negativeTextColor
+                   : Kirigami.Theme.neutralTextColor;
+        default:
+            return Kirigami.Theme.highlightColor;
+        }
+    }
+
+    function showProfile(p) {
+        if (!applet || !p) {
+            return;
+        }
+        currentProfile = p;
+        iconName = applet.profileIcon(p);
+        titleText = applet.profileName(p);
+        subtitleText = (p === "performance" && applet.superBoost === "1") ? "Super Boost" : "";
+        accentColor = profileColor(p);
+
+        hideAnim.stop();
+        opacity = 1.0;
+        visible = true;
+        hideAnim.restart();
+    }
+
+    mainItem: ColumnLayout {
+        id: osdContent
+        spacing: Kirigami.Units.smallSpacing
+
+        Item {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            implicitWidth: Kirigami.Units.iconSizes.huge
+            implicitHeight: Kirigami.Units.iconSizes.huge
+
+            Kirigami.Icon {
+                anchors.fill: parent
+                source: osdWindow.iconName
+                color: osdWindow.accentColor
+                isMask: true
+            }
+        }
+
+        Kirigami.Heading {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
+            level: 3
+            text: osdWindow.titleText
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        PlasmaComponents3.Label {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+            visible: osdWindow.subtitleText !== ""
+            font: Kirigami.Theme.smallFont
+            opacity: 0.75
+            text: osdWindow.subtitleText
+        }
+    }
+
+    SequentialAnimation {
+        id: hideAnim
+        PauseAnimation { duration: 1500 }
+        NumberAnimation {
+            target: osdWindow
+            property: "opacity"
+            from: 1.0
+            to: 0.0
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.InQuad
+        }
+        ScriptAction {
+            script: {
+                osdWindow.visible = false;
+                osdWindow.opacity = 1.0;
+            }
+        }
+    }
+}

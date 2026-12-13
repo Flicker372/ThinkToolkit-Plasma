@@ -15,6 +15,7 @@ KCM.SimpleKCM {
     property alias cfg_showBatteryStatus: showBatteryCheck.checked
     property alias cfg_showChargeBadge: showBadgeCheck.checked
     property alias cfg_showFnLock: showFnLockCheck.checked
+    property alias cfg_showProfileOsd: showOsdCheck.checked
 
     Kirigami.FormLayout {
         QQC2.SpinBox {
@@ -39,6 +40,11 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: showFnLockCheck
             text: i18n("Show Fn lock switch")
+        }
+
+        QQC2.CheckBox {
+            id: showOsdCheck
+            text: i18n("Show center-screen OSD when power mode changes (Fn+Q)")
         }
 
         Item {

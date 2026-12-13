@@ -52,6 +52,7 @@ PlasmoidItem {
     property double lastFanWriteMs: 0
     property bool fanWriteInFlight: false
     property int queuedFanRpm: -1
+    property double lastLocalProfileWriteMs: 0
     property string errorText: ""
     property int pendingWrites: 0
 
@@ -114,6 +115,73 @@ PlasmoidItem {
         default: return s;
         }
     }
+
+    PowerModeOsd {
+        id: powerModeOsd
+        applet: root
+    }
+
+    P5Support.DataSource {
+        id: profileWatcher
+        engine: "executable"
+        connectedSources: []
+        property string activeSource: ""
+
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName);
+            activeSource = "";
+            const newProf = (data["stdout"] || "").trim();
+            const exitCode = data["exit code"];
+            if (newProf !== "" && newProf !== root.profile) {
+                root.profile = newProf;
+                if (Plasmoid.configuration.showProfileOsd
+                    && (Date.now() - root.lastLocalProfileWriteMs >= 1500)) {
+                    powerModeOsd.showProfile(newProf);
+                }
+            }
+            if (exitCode === 0 && Plasmoid.configuration.showProfileOsd && !root.helperMissing) {
+                watcherRestartTimer.restart();
+            }
+        }
+
+        function ensureRunning() {
+            if (activeSource !== "" || !root.loaded || root.helperMissing
+                || root.profile === "" || !Plasmoid.configuration.showProfileOsd) {
+                return;
+            }
+            const cmd = root.helperPath + " watch-profile " + root.profile;
+            activeSource = cmd;
+            connectSource(cmd);
+        }
+
+        function stop() {
+            watcherRestartTimer.stop();
+            if (activeSource !== "") {
+                disconnectSource(activeSource);
+                activeSource = "";
+            }
+        }
+    }
+
+    Timer {
+        id: watcherRestartTimer
+        interval: 50
+        repeat: false
+        onTriggered: profileWatcher.ensureRunning()
+    }
+
+    Connections {
+        target: Plasmoid.configuration
+        function onShowProfileOsdChanged() {
+            if (Plasmoid.configuration.showProfileOsd) {
+                profileWatcher.ensureRunning();
+            } else {
+                profileWatcher.stop();
+            }
+        }
+    }
+
+    Component.onDestruction: profileWatcher.stop()
 
     // ---- command execution ----
     P5Support.DataSource {
@@ -200,6 +268,11 @@ PlasmoidItem {
                 return;
             }
             parseStatus(stdout);
+            if (Plasmoid.configuration.showProfileOsd) {
+                profileWatcher.ensureRunning();
+            } else {
+                profileWatcher.stop();
+            }
         });
     }
 
@@ -236,9 +309,13 @@ PlasmoidItem {
         });
     }
 
-    function setProfile(p) {
+    function setProfile(p, showOsd) {
         if (p !== profile) {
+            lastLocalProfileWriteMs = Date.now();
             applySetting("set-profile", p, () => { profile = p; });
+            if (showOsd && Plasmoid.configuration.showProfileOsd) {
+                powerModeOsd.showProfile(p);
+            }
         }
     }
 
@@ -293,7 +370,7 @@ PlasmoidItem {
             return;
         }
         const next = list[(list.indexOf(profile) + 1) % list.length];
-        setProfile(next);
+        setProfile(next, true);
     }
 
     // ---- EC fan control (ThinkBook 0x68/0x6C) ----
@@ -549,7 +626,7 @@ PlasmoidItem {
             checkable: true
             checked: root.profile === "low-power"
             onTriggered: {
-                root.setProfile("low-power");
+                root.setProfile("low-power", !root.expanded);
                 checked = Qt.binding(() => root.profile === "low-power");
             }
         },
@@ -560,7 +637,7 @@ PlasmoidItem {
             checkable: true
             checked: root.profile === "balanced"
             onTriggered: {
-                root.setProfile("balanced");
+                root.setProfile("balanced", !root.expanded);
                 checked = Qt.binding(() => root.profile === "balanced");
             }
         },
@@ -571,7 +648,7 @@ PlasmoidItem {
             checkable: true
             checked: root.profile === "performance"
             onTriggered: {
-                root.setProfile("performance");
+                root.setProfile("performance", !root.expanded);
                 checked = Qt.binding(() => root.profile === "performance");
             }
         },

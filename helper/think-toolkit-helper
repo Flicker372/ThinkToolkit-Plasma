@@ -14,6 +14,7 @@
 #
 # Usage:
 #   think-toolkit-helper status
+#   think-toolkit-helper watch-profile [expected_profile]
 #   think-toolkit-helper set-profile <low-power|balanced|performance|...>
 #   think-toolkit-helper set-charge  <Standard|Long_Life|Fast>
 #   think-toolkit-helper set-usb-charging <0|1>
@@ -508,8 +509,43 @@ PYEOF
     [ "$rc" -eq 0 ] || die "failed to write fan EC port${err:+ ($err)}" 5
 }
 
+cmd_watch_profile() {
+    local expected=${1:-}
+    [ -n "${PROFILE_FILE:-}" ] && [ -r "$PROFILE_FILE" ] || die "no readable platform_profile interface found" 2
+    python3 - "$PROFILE_FILE" "$expected" <<'PYEOF'
+import os, select, sys
+
+path = sys.argv[1]
+expected = sys.argv[2] if len(sys.argv) > 2 else ""
+orig_ppid = os.getppid()
+
+fd = os.open(path, os.O_RDONLY)
+try:
+    cur = os.pread(fd, 64, 0).decode("utf-8", "replace").strip()
+    if expected and cur and cur != expected:
+        print(cur, flush=True)
+        sys.exit(0)
+
+    poller = select.poll()
+    poller.register(fd, select.POLLPRI | select.POLLERR)
+    while True:
+        events = poller.poll(5000)
+        if os.getppid() != orig_ppid:
+            sys.exit(0)
+        if not events:
+            continue
+        new_val = os.pread(fd, 64, 0).decode("utf-8", "replace").strip()
+        if new_val and new_val != cur:
+            print(new_val, flush=True)
+            sys.exit(0)
+finally:
+    os.close(fd)
+PYEOF
+}
+
 case ${1:-} in
     status)           cmd_status ;;
+    watch-profile)    cmd_watch_profile "${2:-}" ;;
     set-profile)      cmd_set_profile "${2:-}" ;;
     set-charge)       cmd_set_charge "${2:-}" ;;
     set-usb-charging) cmd_set_usb_charging "${2:-}" ;;
@@ -517,5 +553,5 @@ case ${1:-} in
     set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
     set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
     set-fan)          cmd_set_fan "${2:-}" ;;
-    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
+    *) die "usage: $0 status | watch-profile [cur] | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
 esac

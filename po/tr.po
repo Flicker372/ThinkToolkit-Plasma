@@ -284,3 +284,6 @@ msgstr "VRAM %1"
 
 msgid "%1 W"
 msgstr "%1 W"
+
+msgid "Show center-screen OSD when power mode changes (Fn+Q)"
+msgstr "Güç modu değiştiğinde ekran ortasında simge göster (Fn+Q)"

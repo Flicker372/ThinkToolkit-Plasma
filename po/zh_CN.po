@@ -284,3 +284,6 @@ msgstr "显存 %1"
 
 msgid "%1 W"
 msgstr "%1 W"
+
+msgid "Show center-screen OSD when power mode changes (Fn+Q)"
+msgstr "切换电源模式时在屏幕中央显示图标提示（Fn+Q）"

@@ -17,6 +17,9 @@
     <entry name="showFnLock" type="Bool">
       <default>true</default>
     </entry>
+    <entry name="showProfileOsd" type="Bool">
+      <default>true</default>
+    </entry>
   </group>
   <group name="FanControl">
     <entry name="enableEcFanControl" type="Bool">
