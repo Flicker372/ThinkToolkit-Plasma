@@ -257,3 +257,15 @@ msgstr "保活续写间隔（秒，0=关闭）："
 
 msgid "Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite."
 msgstr "部分 ThinkBook 机型（如 15 G3 ACL）在约 10–15 秒后会自动被 BIOS 接管降速，设为 5 秒可定时续写锁定转速；若机型重写会掉转可设为 0。"
+
+msgid "Super Boost"
+msgstr "超野兽模式（Super Boost）"
+
+msgid "Super Boost (BIOS read-only)"
+msgstr "超野兽模式（BIOS 只读）"
+
+msgid "Enhances Extreme Performance mode (higher power limit, requires reboot)."
+msgstr "进一步提升野兽模式性能上限（约 25W → 30W，需重启生效）。"
+
+msgid "Your laptop BIOS does not allow modifying Super Boost from the OS. Change it in BIOS Setup."
+msgstr "当前机型 BIOS 不允许在系统内修改“超野兽模式”，请在开机进 BIOS 设置中更改。"

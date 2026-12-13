@@ -28,6 +28,9 @@ PlasmoidItem {
     property bool usbChargingBatteryReadOnly: false
     property string fnLock: ""
     property string flipToBoot: ""
+    property string superBoost: ""
+    property bool superBoostReadOnly: false
+    property bool superBoostPendingReboot: false
     property bool pendingReboot: false
     property string laptopModel: ""
     property string batteryCapacity: ""
@@ -152,6 +155,9 @@ PlasmoidItem {
         if (map["flip_to_boot"] !== "locked" || flipToBoot === "" || flipToBoot === "locked") {
             flipToBoot = map["flip_to_boot"] || "";
         }
+        if (map["super_boost"] !== "locked" || superBoost === "" || superBoost === "locked") {
+            superBoost = map["super_boost"] || "";
+        }
         pendingReboot = map["pending_reboot"] === "1";
         laptopModel = map["laptop_model"] || "";
         batteryCapacity = map["battery_capacity"] || "";
@@ -265,6 +271,32 @@ PlasmoidItem {
     function setFlipToBoot(on) {
         const v = on ? "1" : "0";
         applySetting("set-flip-to-boot", v, () => { flipToBoot = v; });
+    }
+
+    function setSuperBoost(on) {
+        const v = on ? "1" : "0";
+        if (!/^[01]$/.test(v)) {
+            return;
+        }
+        errorText = "";
+        superBoost = v;
+        pendingWrites++;
+        executable.run("pkexec " + helperPath + " set-super-boost " + v, (code, stdout, stderr) => {
+            pendingWrites--;
+            if (code !== 0) {
+                if (code === 126) {
+                    errorText = i18n("Authentication was cancelled.");
+                } else if (code === 6) {
+                    superBoostReadOnly = true;
+                    errorText = i18n("Your laptop BIOS does not allow modifying Super Boost from the OS. Change it in BIOS Setup.");
+                } else {
+                    errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
+                }
+            } else {
+                superBoostPendingReboot = true;
+            }
+            refresh();
+        });
     }
 
     function cycleProfile() {

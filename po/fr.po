@@ -257,3 +257,15 @@ msgstr "Intervalle de maintien (s, 0=désactivé) :"
 
 msgid "Some ThinkBook models (such as 15 G3 ACL) revert fan speed to BIOS auto after ~10–15 s unless refreshed periodically. Set 5 s to keep speed locked; set 0 on models that dip on rewrite."
 msgstr "Certains ThinkBook (comme le 15 G3 ACL) repassent en mode BIOS après 10–15 s sans rafraîchissement. Réglez 5 s pour maintenir la vitesse."
+
+msgid "Super Boost"
+msgstr "Super Boost"
+
+msgid "Super Boost (BIOS read-only)"
+msgstr "Super Boost (BIOS en lecture seule)"
+
+msgid "Enhances Extreme Performance mode (higher power limit, requires reboot)."
+msgstr "Améliore le mode Performances maximales (redémarrage requis)."
+
+msgid "Your laptop BIOS does not allow modifying Super Boost from the OS. Change it in BIOS Setup."
+msgstr "Le BIOS ne permet pas de modifier Super Boost depuis le système. Modifiez-le dans le BIOS."
