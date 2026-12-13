@@ -30,10 +30,13 @@ die() { echo "error: $1" >&2; exit "${2:-1}"; }
 read_attr() { [ -r "$1" ] && tr -d '\n' < "$1" 2>/dev/null; }
 
 write_attr() {
-    local file=$1 value=$2
+    local file=$1 value=$2 err
     [ -e "$file" ] || die "$file does not exist" 3
     [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
-    printf '%s' "$value" > "$file" 2>/dev/null || die "failed to write '$value' to $file" 5
+    if ! err=$(printf '%s' "$value" > "$file" 2>&1); then
+        err=${err##*: }
+        die "failed to write '$value' to $file${err:+ ($err)}" 5
+    fi
 }
 
 # --- device discovery --------------------------------------------------------
@@ -244,14 +247,16 @@ cmd_set_flip_to_boot() {
     [ -f "$EFIVAR_FBSWIF" ] || die "Flip to Boot UEFI variable (FBSWIF) not found" 2
     [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
 
-    local was_immutable=0
-    if command -v lsattr >/dev/null 2>&1 && lsattr "$EFIVAR_FBSWIF" 2>/dev/null | grep -q -- '-i-'; then
+    local was_immutable=0 err=""
+    if command -v lsattr >/dev/null 2>&1 && lsattr "$EFIVAR_FBSWIF" 2>/dev/null | grep -Eq '^[^ ]*i[^ ]* '; then
         was_immutable=1
-        chattr -i "$EFIVAR_FBSWIF" 2>/dev/null || die "failed to clear immutable flag on $EFIVAR_FBSWIF" 5
+        if ! err=$(chattr -i "$EFIVAR_FBSWIF" 2>&1); then
+            die "failed to clear immutable flag on $EFIVAR_FBSWIF${err:+ ($err)}" 5
+        fi
     fi
 
     local rc=0
-    python3 - "$EFIVAR_FBSWIF" "$value" <<'PYEOF' || rc=$?
+    err=$(python3 - "$EFIVAR_FBSWIF" "$value" 2>&1 <<'PYEOF'
 import os, sys
 path, val = sys.argv[1], int(sys.argv[2])
 with open(path, "rb") as f:
@@ -264,11 +269,12 @@ try:
 finally:
     os.close(fd)
 PYEOF
+    ) || rc=$?
 
     if [ "$was_immutable" -eq 1 ]; then
         chattr +i "$EFIVAR_FBSWIF" 2>/dev/null || true
     fi
-    [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF" 5
+    [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF${err:+ ($err)}" 5
 }
 
 case ${1:-} in
