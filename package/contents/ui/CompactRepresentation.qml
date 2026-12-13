@@ -3,6 +3,7 @@
  */
 import QtQuick
 
+import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 
 MouseArea {
@@ -35,7 +36,8 @@ MouseArea {
 
     // Small badge for non-default charging modes (rapid / conservation).
     Rectangle {
-        visible: applet.chargeType === "Fast" || applet.chargeType === "Long_Life"
+        visible: Plasmoid.configuration.showChargeBadge
+                 && (applet.chargeType === "Fast" || applet.chargeType === "Long_Life")
         width: Math.round(Math.min(compact.width, compact.height) * 0.5)
         height: width
         radius: width / 2

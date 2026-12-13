@@ -1,17 +1,25 @@
 #!/bin/bash
 # Ideapad Toolkit helper for Linux / KDE Plasma.
 #
-# Reads and writes the sysfs attributes exposed by the in-kernel
-# `ideapad_laptop` driver. Reading ("status") works as a normal user;
-# every "set-*" command needs root and is meant to be run through pkexec
-# (see com.github.flicker372.ideapadtoolkit.policy).
+# Reads and writes the sysfs / firmware-attributes / efivarfs interfaces for:
+#   - Power mode (platform_profile)
+#   - Battery charging mode (charge_types / conservation_mode)
+#   - Always on USB (ideapad_acpi usb_charging / thinklmi AlwaysOnUSB)
+#   - Always on USB on battery (thinklmi ChargeInBatteryMode)
+#   - Fn lock (ideapad_acpi fn_lock)
+#   - Flip to Boot (UEFI variable FBSWIF-d743491e-f484-4952-a87d-8d5dd189b70c)
+#
+# "status" works as a normal user (if thinklmi attributes are readable via udev);
+# every "set-*" command requires root and is meant to be run via pkexec.
 #
 # Usage:
 #   ideapad-toolkit-helper status
 #   ideapad-toolkit-helper set-profile <low-power|balanced|performance|...>
 #   ideapad-toolkit-helper set-charge  <Standard|Long_Life|Fast>
 #   ideapad-toolkit-helper set-usb-charging <0|1>
-#   ideapad-toolkit-helper set-fn-lock <0|1>
+#   ideapad-toolkit-helper set-usb-battery  <0|1>
+#   ideapad-toolkit-helper set-fn-lock      <0|1>
+#   ideapad-toolkit-helper set-flip-to-boot <0|1>
 
 set -u
 export LC_ALL=C
@@ -41,12 +49,10 @@ find_vpc() {
 # Prints "<profile file> <choices file>"
 find_profile() {
     local p
-    # Legacy interface: applies the profile to every registered handler.
     if [ -e /sys/firmware/acpi/platform_profile ] && [ -e /sys/firmware/acpi/platform_profile_choices ]; then
         echo "/sys/firmware/acpi/platform_profile /sys/firmware/acpi/platform_profile_choices"
         return 0
     fi
-    # Class interface (kernel >= 6.14): prefer the ideapad-laptop handler.
     for p in /sys/class/platform-profile/platform-profile-*; do
         [ "$(read_attr "$p/name")" = "ideapad-laptop" ] && { echo "$p/profile $p/choices"; return 0; }
     done
@@ -64,9 +70,20 @@ find_battery() {
     return 1
 }
 
+find_thinklmi_dir() {
+    local d
+    for d in /sys/class/firmware-attributes/thinklmi /sys/class/firmware-attributes/*; do
+        [ -d "$d/attributes" ] && { echo "$d"; return 0; }
+    done
+    return 1
+}
+
 VPC=$(find_vpc || true)
 BAT=$(find_battery || true)
+THINKLMI=$(find_thinklmi_dir || true)
 read -r PROFILE_FILE PROFILE_CHOICES_FILE <<< "$(find_profile || true)"
+
+EFIVAR_FBSWIF="/sys/firmware/efi/efivars/FBSWIF-d743491e-f484-4952-a87d-8d5dd189b70c"
 
 # "Fast [Standard] Long_Life" -> current / choices
 charge_types_current() { sed -n 's/.*\[\([^]]*\)\].*/\1/p' <<< "$1"; }
@@ -78,10 +95,44 @@ in_list() {
     return 1
 }
 
+read_thinklmi_bool() {
+    local attr_dir="$THINKLMI/attributes/$1"
+    [ -n "$THINKLMI" ] && [ -d "$attr_dir" ] || return 1
+    if [ ! -r "$attr_dir/current_value" ]; then
+        echo "locked"
+        return 0
+    fi
+    case "$(read_attr "$attr_dir/current_value")" in
+        Enable|enable|1)   echo "1" ;;
+        Disable|disable|0) echo "0" ;;
+        *)                 echo "" ;;
+    esac
+}
+
+write_thinklmi_bool() {
+    local attr=$1 value=$2 attr_dir="$THINKLMI/attributes/$1"
+    [ -n "$THINKLMI" ] && [ -d "$attr_dir" ] || die "$attr attribute not found" 2
+    case $value in
+        1) write_attr "$attr_dir/current_value" "Enable" ;;
+        0) write_attr "$attr_dir/current_value" "Disable" ;;
+    esac
+}
+
+read_flip_to_boot() {
+    [ -f "$EFIVAR_FBSWIF" ] || return 1
+    [ -r "$EFIVAR_FBSWIF" ] || { echo "locked"; return 0; }
+    local byte
+    byte=$(od -An -tu1 -j4 -N1 "$EFIVAR_FBSWIF" 2>/dev/null | tr -d '[:space:]')
+    case "$byte" in
+        0|1) echo "$byte" ;;
+        *)   echo "" ;;
+    esac
+}
+
 # --- commands ------------------------------------------------------------------
 
 cmd_status() {
-    local ct conservation=""
+    local ct conservation="" usb="" usb_bat="" fn="" ftb="" pending="0"
     [ -n "$VPC" ] && conservation=$(read_attr "$VPC/conservation_mode")
 
     echo "driver=$([ -n "$VPC" ] && echo 1 || echo 0)"
@@ -99,7 +150,6 @@ cmd_status() {
         echo "charge_type=$(charge_types_current "$ct")"
         echo "charge_type_choices=$(charge_types_choices "$ct")"
     elif [ -n "$conservation" ]; then
-        # Older kernels: only conservation mode is available.
         [ "$conservation" = "1" ] && echo "charge_type=Long_Life" || echo "charge_type=Standard"
         echo "charge_type_choices=Standard Long_Life"
     else
@@ -107,9 +157,26 @@ cmd_status() {
         echo "charge_type_choices="
     fi
 
+    if [ -n "$VPC" ] && [ -e "$VPC/usb_charging" ]; then
+        usb=$(read_attr "$VPC/usb_charging")
+    else
+        usb=$(read_thinklmi_bool AlwaysOnUSB || true)
+    fi
+
+    usb_bat=$(read_thinklmi_bool ChargeInBatteryMode || true)
+    [ -n "$VPC" ] && fn=$(read_attr "$VPC/fn_lock")
+    ftb=$(read_flip_to_boot || true)
+
+    if [ -n "$THINKLMI" ] && [ -r "$THINKLMI/attributes/pending_reboot" ]; then
+        pending=$(read_attr "$THINKLMI/attributes/pending_reboot")
+    fi
+
     echo "conservation_mode=$conservation"
-    echo "usb_charging=$([ -n "$VPC" ] && read_attr "$VPC/usb_charging")"
-    echo "fn_lock=$([ -n "$VPC" ] && read_attr "$VPC/fn_lock")"
+    echo "usb_charging=$usb"
+    echo "usb_charging_battery=$usb_bat"
+    echo "fn_lock=$fn"
+    echo "flip_to_boot=$ftb"
+    echo "pending_reboot=${pending:-0}"
 
     if [ -n "$BAT" ]; then
         echo "battery_capacity=$(read_attr "$BAT/capacity")"
@@ -146,18 +213,71 @@ cmd_set_charge() {
     fi
 }
 
-cmd_set_bool_attr() {
-    local attr=$1 value=${2:-}
+cmd_set_usb_charging() {
+    local value=${1:-}
+    case $value in 0|1) ;; *) die "value must be 0 or 1" 2 ;; esac
+    if [ -n "$VPC" ] && [ -e "$VPC/usb_charging" ]; then
+        write_attr "$VPC/usb_charging" "$value"
+    elif [ -n "$THINKLMI" ] && [ -d "$THINKLMI/attributes/AlwaysOnUSB" ]; then
+        write_thinklmi_bool AlwaysOnUSB "$value"
+    else
+        die "usb_charging interface not found" 2
+    fi
+}
+
+cmd_set_usb_battery() {
+    local value=${1:-}
+    case $value in 0|1) ;; *) die "value must be 0 or 1" 2 ;; esac
+    write_thinklmi_bool ChargeInBatteryMode "$value"
+}
+
+cmd_set_fn_lock() {
+    local value=${1:-}
     case $value in 0|1) ;; *) die "value must be 0 or 1" 2 ;; esac
     [ -n "$VPC" ] || die "ideapad_acpi device not found" 2
-    write_attr "$VPC/$attr" "$value"
+    write_attr "$VPC/fn_lock" "$value"
+}
+
+cmd_set_flip_to_boot() {
+    local value=${1:-}
+    case $value in 0|1) ;; *) die "value must be 0 or 1" 2 ;; esac
+    [ -f "$EFIVAR_FBSWIF" ] || die "Flip to Boot UEFI variable (FBSWIF) not found" 2
+    [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
+
+    local was_immutable=0
+    if command -v lsattr >/dev/null 2>&1 && lsattr "$EFIVAR_FBSWIF" 2>/dev/null | grep -q -- '-i-'; then
+        was_immutable=1
+        chattr -i "$EFIVAR_FBSWIF" 2>/dev/null || die "failed to clear immutable flag on $EFIVAR_FBSWIF" 5
+    fi
+
+    local rc=0
+    python3 - "$EFIVAR_FBSWIF" "$value" <<'PYEOF' || rc=$?
+import os, sys
+path, val = sys.argv[1], int(sys.argv[2])
+with open(path, "rb") as f:
+    old = f.read()
+attrs = old[:4] if len(old) >= 4 else b"\x07\x00\x00\x00"
+payload = bytes([val, 0, 0, 0])
+fd = os.open(path, os.O_WRONLY)
+try:
+    os.write(fd, attrs + payload)
+finally:
+    os.close(fd)
+PYEOF
+
+    if [ "$was_immutable" -eq 1 ]; then
+        chattr +i "$EFIVAR_FBSWIF" 2>/dev/null || true
+    fi
+    [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF" 5
 }
 
 case ${1:-} in
     status)           cmd_status ;;
     set-profile)      cmd_set_profile "${2:-}" ;;
     set-charge)       cmd_set_charge "${2:-}" ;;
-    set-usb-charging) cmd_set_bool_attr usb_charging "${2:-}" ;;
-    set-fn-lock)      cmd_set_bool_attr fn_lock "${2:-}" ;;
-    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-fn-lock <0|1>" 2 ;;
+    set-usb-charging) cmd_set_usb_charging "${2:-}" ;;
+    set-usb-battery)  cmd_set_usb_battery "${2:-}" ;;
+    set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
+    set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
+    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1>" 2 ;;
 esac

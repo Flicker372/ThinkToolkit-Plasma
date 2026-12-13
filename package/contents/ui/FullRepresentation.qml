@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 
+import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
@@ -12,6 +13,14 @@ ColumnLayout {
     id: full
 
     property var applet
+
+    readonly property bool hasLockedAttr: applet.usbCharging === "locked"
+                                          || applet.usbChargingBattery === "locked"
+                                          || applet.flipToBoot === "locked"
+    readonly property bool hasOtherSection: applet.usbCharging !== ""
+                                            || applet.usbChargingBattery !== ""
+                                            || applet.flipToBoot !== ""
+                                            || (Plasmoid.configuration.showFnLock && applet.fnLock !== "")
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -33,7 +42,7 @@ ColumnLayout {
         }
 
         PlasmaComponents3.Label {
-            visible: applet.batteryCapacity !== ""
+            visible: Plasmoid.configuration.showBatteryStatus && applet.batteryCapacity !== ""
             text: applet.batteryStatus
                   ? i18n("Battery %1% · %2", applet.batteryCapacity, applet.batteryStatusName(applet.batteryStatus))
                   : i18n("Battery %1%", applet.batteryCapacity)
@@ -54,6 +63,13 @@ ColumnLayout {
         visible: applet.loaded && !applet.helperMissing && !applet.driverPresent
         type: Kirigami.MessageType.Warning
         text: i18n("The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop")
+    }
+
+    Kirigami.InlineMessage {
+        Layout.fillWidth: true
+        visible: applet.pendingReboot
+        type: Kirigami.MessageType.Information
+        text: i18n("BIOS settings have pending changes that require a reboot to take effect.")
     }
 
     Kirigami.InlineMessage {
@@ -156,15 +172,50 @@ ColumnLayout {
     }
 
     // ---- other ----
-    Kirigami.Heading {
-        visible: applet.usbCharging !== "" || applet.fnLock !== ""
+    RowLayout {
+        visible: full.hasOtherSection
         Layout.topMargin: Kirigami.Units.smallSpacing
-        level: 4
-        text: i18n("Other")
+        Layout.fillWidth: true
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 4
+            text: i18n("Other")
+        }
+
+        PlasmaComponents3.ToolButton {
+            visible: full.hasLockedAttr
+            icon.name: "unlock"
+            text: i18n("Read")
+            onClicked: applet.unlockPrivilegedStatus()
+        }
+    }
+
+    PlasmaComponents3.Switch {
+        visible: applet.flipToBoot !== ""
+        enabled: applet.flipToBoot !== "locked"
+        Layout.fillWidth: true
+        text: i18n("Flip to Boot")
+        checked: applet.flipToBoot === "1"
+        onToggled: {
+            applet.setFlipToBoot(checked);
+            checked = Qt.binding(() => applet.flipToBoot === "1");
+        }
+    }
+
+    PlasmaComponents3.Label {
+        visible: applet.flipToBoot !== ""
+        Layout.fillWidth: true
+        Layout.leftMargin: Kirigami.Units.gridUnit * 2
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18n("Automatically power on when opening the laptop lid.")
     }
 
     PlasmaComponents3.Switch {
         visible: applet.usbCharging !== ""
+        enabled: applet.usbCharging !== "locked"
         Layout.fillWidth: true
         text: i18n("Always on USB")
         checked: applet.usbCharging === "1"
@@ -185,7 +236,29 @@ ColumnLayout {
     }
 
     PlasmaComponents3.Switch {
-        visible: applet.fnLock !== ""
+        visible: applet.usbChargingBattery !== ""
+        enabled: applet.usbCharging === "1" && applet.usbChargingBattery !== "locked"
+        Layout.fillWidth: true
+        text: i18n("Always on USB on battery")
+        checked: applet.usbChargingBattery === "1"
+        onToggled: {
+            applet.setUsbChargingBattery(checked);
+            checked = Qt.binding(() => applet.usbChargingBattery === "1");
+        }
+    }
+
+    PlasmaComponents3.Label {
+        visible: applet.usbChargingBattery !== ""
+        Layout.fillWidth: true
+        Layout.leftMargin: Kirigami.Units.gridUnit * 2
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18n("Allow USB charging even when running on battery power.")
+    }
+
+    PlasmaComponents3.Switch {
+        visible: Plasmoid.configuration.showFnLock && applet.fnLock !== ""
         Layout.fillWidth: true
         text: i18n("Fn lock")
         checked: applet.fnLock === "1"
@@ -196,7 +269,7 @@ ColumnLayout {
     }
 
     PlasmaComponents3.Label {
-        visible: applet.fnLock !== ""
+        visible: Plasmoid.configuration.showFnLock && applet.fnLock !== ""
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.gridUnit * 2
         wrapMode: Text.WordWrap

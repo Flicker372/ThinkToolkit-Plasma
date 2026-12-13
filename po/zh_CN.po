@@ -12,6 +12,27 @@ msgstr ""
 msgid "Ideapad Toolkit"
 msgstr "Ideapad Toolkit"
 
+msgid "General"
+msgstr "常规"
+
+msgid "Background refresh interval (seconds):"
+msgstr "后台刷新间隔（秒）："
+
+msgid "Appearance:"
+msgstr "外观："
+
+msgid "Show battery percentage and status in popup"
+msgstr "在弹窗标题栏显示电池电量与状态"
+
+msgid "Show charging mode badge on panel icon"
+msgstr "在面板图标右下角显示充电模式角标"
+
+msgid "Show Fn lock switch"
+msgstr "显示 Fn 锁定开关"
+
+msgid "Autostart, tray visibility and language are managed by KDE Plasma: keep this widget enabled in System Tray Settings, and change language in KDE Regional Settings."
+msgstr "开机自启、托盘常驻和界面语言由 KDE Plasma 统一管理：在“系统托盘设置”中保持本部件启用即可自启常驻，语言跟随 KDE 区域设置。"
+
 msgid "Power mode"
 msgstr "电源模式"
 
@@ -57,11 +78,26 @@ msgstr "充电更快，但可能加快电池损耗。"
 msgid "Other"
 msgstr "其他"
 
+msgid "Read"
+msgstr "读取"
+
+msgid "Flip to Boot"
+msgstr "开盖开机"
+
+msgid "Automatically power on when opening the laptop lid."
+msgstr "打开笔记本电脑屏幕盖子时自动开机。"
+
 msgid "Always on USB"
 msgstr "USB 持续供电"
 
 msgid "Charge USB devices while the laptop is asleep or turned off."
 msgstr "笔记本睡眠或关机时仍为 USB 设备充电。"
+
+msgid "Always on USB on battery"
+msgstr "电池模式 USB 持续供电"
+
+msgid "Allow USB charging even when running on battery power."
+msgstr "即使仅使用电池供电时也允许为 USB 设备充电。"
 
 msgid "Fn lock"
 msgstr "Fn 锁定"
@@ -104,6 +140,9 @@ msgstr "辅助程序未安装，请运行 IdeapadToolkit-Plasma 文件夹中的 
 
 msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
 msgstr "ideapad_laptop 内核驱动未加载，可尝试：sudo modprobe ideapad_laptop"
+
+msgid "BIOS settings have pending changes that require a reboot to take effect."
+msgstr "BIOS 设置有待生效的更改，重启电脑后生效。"
 
 msgid "Authentication was cancelled."
 msgstr "认证已取消。"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install the Ideapad Toolkit Plasma widget.
-#   - helper + polkit policy  -> system-wide (needs sudo)
-#   - Plasma widget           -> current user (~/.local/share/plasma/plasmoids)
+#   - helper, polkit policy, udev rule -> system-wide (needs sudo)
+#   - Plasma widget                    -> current user (~/.local/share/plasma/plasmoids)
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
@@ -9,6 +9,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 PLUGIN_ID=com.github.flicker372.ideapadtoolkit
 HELPER_DEST=/usr/local/libexec/ideapad-toolkit-helper
 POLICY_DEST=/usr/share/polkit-1/actions/$PLUGIN_ID.policy
+UDEV_DEST=/etc/udev/rules.d/99-ideapad-toolkit.rules
 
 if [ "$(id -u)" -eq 0 ]; then
     echo "请以普通用户运行此脚本（需要时会自动调用 sudo）。" >&2
@@ -16,7 +17,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 if ! ls /sys/bus/platform/drivers/ideapad_acpi/VPC2004:* >/dev/null 2>&1; then
-    echo "警告：未检测到 ideapad_laptop 驱动设备，组件可能无法工作。" >&2
+    echo "警告：未检测到 ideapad_laptop 驱动设备，部分功能可能不可用。" >&2
 fi
 
 echo "==> 编译翻译文件"
@@ -26,9 +27,12 @@ for po in po/*.po; do
     python3 tools/po2mo.py "$po" "package/contents/locale/$lang/LC_MESSAGES/plasma_applet_$PLUGIN_ID.mo"
 done
 
-echo "==> 安装辅助程序与 polkit 策略（需要 sudo）"
+echo "==> 安装辅助程序、polkit 策略与 udev 规则（需要 sudo）"
 sudo install -D -o root -g root -m 0755 helper/ideapad-toolkit-helper "$HELPER_DEST"
 sudo install -D -o root -g root -m 0644 "polkit/$PLUGIN_ID.policy" "$POLICY_DEST"
+sudo install -D -o root -g root -m 0644 udev/99-ideapad-toolkit.rules "$UDEV_DEST"
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=firmware-attributes --action=change || true
 
 echo "==> 安装 Plasma 组件"
 if kpackagetool6 -t Plasma/Applet --show "$PLUGIN_ID" >/dev/null 2>&1; then

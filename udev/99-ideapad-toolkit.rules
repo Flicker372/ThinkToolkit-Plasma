@@ -1,0 +1,2 @@
+# Allow non-root status reads of Lenovo USB charging BIOS attributes (write still requires root/pkexec).
+ACTION=="add|change", SUBSYSTEM=="firmware-attributes", KERNEL=="thinklmi", RUN+="/bin/sh -c 'for f in /sys%p/attributes/ChargeInBatteryMode/current_value /sys%p/attributes/AlwaysOnUSB/current_value; do [ -e $f ] && chmod 0644 $f; done'"

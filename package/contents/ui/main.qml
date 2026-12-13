@@ -24,7 +24,10 @@ PlasmoidItem {
     property string chargeType: ""
     property var chargeTypeChoices: []
     property string usbCharging: ""
+    property string usbChargingBattery: ""
     property string fnLock: ""
+    property string flipToBoot: ""
+    property bool pendingReboot: false
     property string batteryCapacity: ""
     property string batteryStatus: ""
     property string errorText: ""
@@ -127,8 +130,17 @@ PlasmoidItem {
         profileChoices = words(map["profile_choices"]);
         chargeType = map["charge_type"] || "";
         chargeTypeChoices = words(map["charge_type_choices"]);
-        usbCharging = map["usb_charging"] || "";
+        if (map["usb_charging"] !== "locked" || usbCharging === "" || usbCharging === "locked") {
+            usbCharging = map["usb_charging"] || "";
+        }
+        if (map["usb_charging_battery"] !== "locked" || usbChargingBattery === "" || usbChargingBattery === "locked") {
+            usbChargingBattery = map["usb_charging_battery"] || "";
+        }
         fnLock = map["fn_lock"] || "";
+        if (map["flip_to_boot"] !== "locked" || flipToBoot === "" || flipToBoot === "locked") {
+            flipToBoot = map["flip_to_boot"] || "";
+        }
+        pendingReboot = map["pending_reboot"] === "1";
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
     }
@@ -146,6 +158,19 @@ PlasmoidItem {
                 return;
             }
             parseStatus(stdout);
+        });
+    }
+
+    function unlockPrivilegedStatus() {
+        errorText = "";
+        executable.run("pkexec " + helperPath + " status", (code, stdout, stderr) => {
+            if (code === 0) {
+                parseStatus(stdout);
+            } else if (code === 126) {
+                errorText = i18n("Authentication was cancelled.");
+            } else {
+                errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
+            }
         });
     }
 
@@ -186,9 +211,19 @@ PlasmoidItem {
         applySetting("set-usb-charging", v, () => { usbCharging = v; });
     }
 
+    function setUsbChargingBattery(on) {
+        const v = on ? "1" : "0";
+        applySetting("set-usb-battery", v, () => { usbChargingBattery = v; });
+    }
+
     function setFnLock(on) {
         const v = on ? "1" : "0";
         applySetting("set-fn-lock", v, () => { fnLock = v; });
+    }
+
+    function setFlipToBoot(on) {
+        const v = on ? "1" : "0";
+        applySetting("set-flip-to-boot", v, () => { flipToBoot = v; });
     }
 
     function cycleProfile() {
@@ -201,7 +236,7 @@ PlasmoidItem {
     }
 
     Timer {
-        interval: root.expanded ? 2000 : 10000
+        interval: root.expanded ? 2000 : (Math.max(2, Plasmoid.configuration.pollIntervalSeconds) * 1000)
         running: true
         repeat: true
         triggeredOnStart: true
@@ -247,7 +282,81 @@ PlasmoidItem {
         applet: root
     }
 
+    // ---- right-click context menu quick switches (mirrors TrayIconView) ----
     Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Conservation")
+            icon.name: "security-high-symbolic"
+            visible: root.availableChargeTypes.indexOf("Long_Life") !== -1
+            checkable: true
+            checked: root.chargeType === "Long_Life"
+            onTriggered: {
+                root.setChargeType("Long_Life");
+                checked = Qt.binding(() => root.chargeType === "Long_Life");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Normal")
+            icon.name: "battery-good-symbolic"
+            visible: root.availableChargeTypes.indexOf("Standard") !== -1
+            checkable: true
+            checked: root.chargeType === "Standard"
+            onTriggered: {
+                root.setChargeType("Standard");
+                checked = Qt.binding(() => root.chargeType === "Standard");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Rapid charging")
+            icon.name: "battery-full-charging-symbolic"
+            visible: root.availableChargeTypes.indexOf("Fast") !== -1
+            checkable: true
+            checked: root.chargeType === "Fast"
+            onTriggered: {
+                root.setChargeType("Fast");
+                checked = Qt.binding(() => root.chargeType === "Fast");
+            }
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+            visible: root.availableChargeTypes.length > 0 && root.availableProfiles.length > 0
+        },
+        PlasmaCore.Action {
+            text: i18n("Battery saving")
+            icon.name: "battery-profile-powersave-symbolic"
+            visible: root.availableProfiles.indexOf("low-power") !== -1
+            checkable: true
+            checked: root.profile === "low-power"
+            onTriggered: {
+                root.setProfile("low-power");
+                checked = Qt.binding(() => root.profile === "low-power");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Intelligent cooling")
+            icon.name: "battery-profile-balanced-symbolic"
+            visible: root.availableProfiles.indexOf("balanced") !== -1
+            checkable: true
+            checked: root.profile === "balanced"
+            onTriggered: {
+                root.setProfile("balanced");
+                checked = Qt.binding(() => root.profile === "balanced");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Extreme performance")
+            icon.name: "battery-profile-performance-symbolic"
+            visible: root.availableProfiles.indexOf("performance") !== -1
+            checkable: true
+            checked: root.profile === "performance"
+            onTriggered: {
+                root.setProfile("performance");
+                checked = Qt.binding(() => root.profile === "performance");
+            }
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
         PlasmaCore.Action {
             text: i18n("Refresh")
             icon.name: "view-refresh"

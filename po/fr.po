@@ -1,0 +1,154 @@
+# French translation for the Ideapad Toolkit Plasma widget.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Ideapad Toolkit"
+msgstr "Ideapad Toolkit"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Background refresh interval (seconds):"
+msgstr "Intervalle d'actualisation en arrière-plan (secondes) :"
+
+msgid "Appearance:"
+msgstr "Apparence :"
+
+msgid "Show battery percentage and status in popup"
+msgstr "Afficher le pourcentage et l'état de la batterie"
+
+msgid "Show charging mode badge on panel icon"
+msgstr "Afficher le badge de charge sur l'icône du panneau"
+
+msgid "Show Fn lock switch"
+msgstr "Afficher l'interrupteur de verrouillage Fn"
+
+msgid "Autostart, tray visibility and language are managed by KDE Plasma: keep this widget enabled in System Tray Settings, and change language in KDE Regional Settings."
+msgstr "Le démarrage automatique, la visibilité et la langue sont gérés par KDE Plasma."
+
+msgid "Power mode"
+msgstr "Profil de performance"
+
+msgid "Battery saving"
+msgstr "Économie de batterie"
+
+msgid "Intelligent cooling"
+msgstr "Refroidissement intelligent"
+
+msgid "Extreme performance"
+msgstr "Performances maximales"
+
+msgid "Quiet"
+msgstr "Silencieux"
+
+msgid "Cool"
+msgstr "Frais"
+
+msgid "Balanced performance"
+msgstr "Performances équilibrées"
+
+msgid "Custom"
+msgstr "Personnalisé"
+
+msgid "Battery charging mode"
+msgstr "Mode de charge de la batterie"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Conservation"
+msgstr "Conservation"
+
+msgid "Rapid charging"
+msgstr "Rapide"
+
+msgid "The battery stops charging at about 60–80% to extend its lifespan."
+msgstr "La charge s'arrête vers 60–80 % pour prolonger la durée de vie de la batterie."
+
+msgid "Charges faster, but may increase battery wear."
+msgstr "Charge plus vite, mais peut accélérer l'usure de la batterie."
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Read"
+msgstr "Lire"
+
+msgid "Flip to Boot"
+msgstr "Ouvrir le capot pour démarrer"
+
+msgid "Automatically power on when opening the laptop lid."
+msgstr "Allumer automatiquement à l'ouverture du capot."
+
+msgid "Always on USB"
+msgstr "USB toujours activé"
+
+msgid "Charge USB devices while the laptop is asleep or turned off."
+msgstr "Charger les appareils USB en veille ou hors tension."
+
+msgid "Always on USB on battery"
+msgstr "USB toujours activé sur batterie"
+
+msgid "Allow USB charging even when running on battery power."
+msgstr "Autoriser la charge USB même sur batterie."
+
+msgid "Fn lock"
+msgstr "Verrouillage Fn"
+
+msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
+msgstr "Basculer F1–F12 entre raccourcis et touches de fonction standard (Fn+Échap)."
+
+msgid "Battery %1%"
+msgstr "Batterie %1 %"
+
+msgid "Battery %1% · %2"
+msgstr "Batterie %1 % · %2"
+
+msgid "Charging"
+msgstr "En charge"
+
+msgid "Discharging"
+msgstr "En décharge"
+
+msgid "Fully charged"
+msgstr "Chargée"
+
+msgid "Not charging"
+msgstr "Ne charge pas"
+
+msgid "Power mode: %1"
+msgstr "Mode d'alimentation : %1"
+
+msgid "Charging: %1"
+msgstr "Charge : %1"
+
+msgid "Middle-click to switch power mode"
+msgstr "Clic milieu pour changer de mode d'alimentation"
+
+msgid "Helper not installed"
+msgstr "Assistant non installé"
+
+msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
+msgstr "L'assistant n'est pas installé. Exécutez install.sh depuis IdeapadToolkit-Plasma."
+
+msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
+msgstr "Le pilote noyau ideapad_laptop n'est pas chargé. Essayez : sudo modprobe ideapad_laptop"
+
+msgid "BIOS settings have pending changes that require a reboot to take effect."
+msgstr "Les paramètres du BIOS nécessitent un redémarrage pour prendre effet."
+
+msgid "Authentication was cancelled."
+msgstr "Authentification annulée."
+
+msgid "Command failed (exit code %1)."
+msgstr "Échec de la commande (code %1)."
+
+msgid "Refresh"
+msgstr "Actualiser"

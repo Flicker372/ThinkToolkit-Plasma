@@ -1,0 +1,154 @@
+# Czech translation for the Ideapad Toolkit Plasma widget.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "Ideapad Toolkit"
+msgstr "Ideapad Toolkit"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "Background refresh interval (seconds):"
+msgstr "Interval obnovení na pozadí (sekundy):"
+
+msgid "Appearance:"
+msgstr "Vzhled:"
+
+msgid "Show battery percentage and status in popup"
+msgstr "Zobrazit procento a stav baterie v okně"
+
+msgid "Show charging mode badge on panel icon"
+msgstr "Zobrazit odznak režimu nabíjení na ikoně panelu"
+
+msgid "Show Fn lock switch"
+msgstr "Zobrazit přepínač zámku Fn"
+
+msgid "Autostart, tray visibility and language are managed by KDE Plasma: keep this widget enabled in System Tray Settings, and change language in KDE Regional Settings."
+msgstr "Automatické spuštění, viditelnost v oznamovací oblasti a jazyk spravuje KDE Plasma."
+
+msgid "Power mode"
+msgstr "Výkonnostní profil"
+
+msgid "Battery saving"
+msgstr "Úspora baterie"
+
+msgid "Intelligent cooling"
+msgstr "Chytré chlazení"
+
+msgid "Extreme performance"
+msgstr "Extrémní výkon"
+
+msgid "Quiet"
+msgstr "Tichý"
+
+msgid "Cool"
+msgstr "Chladný"
+
+msgid "Balanced performance"
+msgstr "Vyvážený výkon"
+
+msgid "Custom"
+msgstr "Vlastní"
+
+msgid "Battery charging mode"
+msgstr "Režim nabíjení baterie"
+
+msgid "Normal"
+msgstr "Normální"
+
+msgid "Conservation"
+msgstr "Šetrný"
+
+msgid "Rapid charging"
+msgstr "Rychlý"
+
+msgid "The battery stops charging at about 60–80% to extend its lifespan."
+msgstr "Nabíjení se zastaví kolem 60–80 % pro prodloužení životnosti baterie."
+
+msgid "Charges faster, but may increase battery wear."
+msgstr "Nabíjí rychleji, ale může zvýšit opotřebení baterie."
+
+msgid "Other"
+msgstr "Ostatní"
+
+msgid "Read"
+msgstr "Načíst"
+
+msgid "Flip to Boot"
+msgstr "Zapnout při otevření"
+
+msgid "Automatically power on when opening the laptop lid."
+msgstr "Automaticky zapnout notebook při otevření víka."
+
+msgid "Always on USB"
+msgstr "USB vždy zapnuté"
+
+msgid "Charge USB devices while the laptop is asleep or turned off."
+msgstr "Nabíjet USB zařízení, když notebook spí nebo je vypnutý."
+
+msgid "Always on USB on battery"
+msgstr "USB vždy zapnuté i na baterii"
+
+msgid "Allow USB charging even when running on battery power."
+msgstr "Povolit nabíjení USB i při napájení z baterie."
+
+msgid "Fn lock"
+msgstr "Zámek Fn"
+
+msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
+msgstr "Přepnout klávesy F1–F12 mezi horkými a standardními funkčními klávesami (Fn+Esc)."
+
+msgid "Battery %1%"
+msgstr "Baterie %1 %"
+
+msgid "Battery %1% · %2"
+msgstr "Baterie %1 % · %2"
+
+msgid "Charging"
+msgstr "Nabíjení"
+
+msgid "Discharging"
+msgstr "Vybíjení"
+
+msgid "Fully charged"
+msgstr "Plně nabito"
+
+msgid "Not charging"
+msgstr "Nenabíjí se"
+
+msgid "Power mode: %1"
+msgstr "Režim výkonu: %1"
+
+msgid "Charging: %1"
+msgstr "Nabíjení: %1"
+
+msgid "Middle-click to switch power mode"
+msgstr "Prostředním kliknutím přepnete režim výkonu"
+
+msgid "Helper not installed"
+msgstr "Pomocný skript není nainstalován"
+
+msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
+msgstr "Pomocný skript není nainstalován. Spusťte install.sh ze složky IdeapadToolkit-Plasma."
+
+msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
+msgstr "Ovladač jádra ideapad_laptop není načten. Zkuste: sudo modprobe ideapad_laptop"
+
+msgid "BIOS settings have pending changes that require a reboot to take effect."
+msgstr "Nastavení BIOSu vyžaduje restart systému pro projevení změn."
+
+msgid "Authentication was cancelled."
+msgstr "Ověření bylo zrušeno."
+
+msgid "Command failed (exit code %1)."
+msgstr "Příkaz selhal (návratový kód %1)."
+
+msgid "Refresh"
+msgstr "Obnovit"

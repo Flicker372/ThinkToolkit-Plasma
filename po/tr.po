@@ -1,0 +1,154 @@
+# Turkish translation for the Ideapad Toolkit Plasma widget.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Ideapad Toolkit"
+msgstr "Ideapad Toolkit"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Background refresh interval (seconds):"
+msgstr "Arka plan yenileme aralığı (saniye):"
+
+msgid "Appearance:"
+msgstr "Görünüm:"
+
+msgid "Show battery percentage and status in popup"
+msgstr "Açılır pencerede pil yüzdesini ve durumunu göster"
+
+msgid "Show charging mode badge on panel icon"
+msgstr "Panel simgesinde şarj modu rozetini göster"
+
+msgid "Show Fn lock switch"
+msgstr "Fn kilidi anahtarını göster"
+
+msgid "Autostart, tray visibility and language are managed by KDE Plasma: keep this widget enabled in System Tray Settings, and change language in KDE Regional Settings."
+msgstr "Otomatik başlatma, tepsi görünürlüğü ve dil KDE Plasma tarafından yönetilir."
+
+msgid "Power mode"
+msgstr "Güç Profili"
+
+msgid "Battery saving"
+msgstr "Pil Tasarrufu"
+
+msgid "Intelligent cooling"
+msgstr "Akıllı Soğutma"
+
+msgid "Extreme performance"
+msgstr "Maksimum Performans"
+
+msgid "Quiet"
+msgstr "Sessiz"
+
+msgid "Cool"
+msgstr "Serin"
+
+msgid "Balanced performance"
+msgstr "Dengeli Performans"
+
+msgid "Custom"
+msgstr "Özel"
+
+msgid "Battery charging mode"
+msgstr "Pil Şarj Modu"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Conservation"
+msgstr "Koruma"
+
+msgid "Rapid charging"
+msgstr "Hızlı"
+
+msgid "The battery stops charging at about 60–80% to extend its lifespan."
+msgstr "Pil ömrünü uzatmak için şarj yaklaşık %60–80 seviyesinde durur."
+
+msgid "Charges faster, but may increase battery wear."
+msgstr "Daha hızlı şarj eder ancak pil aşınmasını artırabilir."
+
+msgid "Other"
+msgstr "Diğer"
+
+msgid "Read"
+msgstr "Oku"
+
+msgid "Flip to Boot"
+msgstr "Kapağı Kaldırarak Aç"
+
+msgid "Automatically power on when opening the laptop lid."
+msgstr "Dizüstü bilgisayarın kapağı açıldığında otomatik olarak aç."
+
+msgid "Always on USB"
+msgstr "USB Sürekli Güç"
+
+msgid "Charge USB devices while the laptop is asleep or turned off."
+msgstr "Dizüstü bilgisayar uyku modunda veya kapalıyken USB aygıtlarını şarj et."
+
+msgid "Always on USB on battery"
+msgstr "USB Sürekli Güç (Pil)"
+
+msgid "Allow USB charging even when running on battery power."
+msgstr "Pille çalışırken bile USB şarjına izin ver."
+
+msgid "Fn lock"
+msgstr "Fn kilidi"
+
+msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
+msgstr "F1–F12 tuşlarını kısayol ve standart işlev tuşları arasında değiştir (Fn+Esc)."
+
+msgid "Battery %1%"
+msgstr "Pil %%1"
+
+msgid "Battery %1% · %2"
+msgstr "Pil %%1 · %2"
+
+msgid "Charging"
+msgstr "Şarj oluyor"
+
+msgid "Discharging"
+msgstr "Deşarj oluyor"
+
+msgid "Fully charged"
+msgstr "Tamamen şarj oldu"
+
+msgid "Not charging"
+msgstr "Şarj olmuyor"
+
+msgid "Power mode: %1"
+msgstr "Güç modu: %1"
+
+msgid "Charging: %1"
+msgstr "Şarj: %1"
+
+msgid "Middle-click to switch power mode"
+msgstr "Güç modunu değiştirmek için orta tıklayın"
+
+msgid "Helper not installed"
+msgstr "Yardımcı program kurulu değil"
+
+msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
+msgstr "Yardımcı program kurulu değil. IdeapadToolkit-Plasma klasöründen install.sh çalıştırın."
+
+msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
+msgstr "ideapad_laptop çekirdek sürücüsü yüklü değil. Deneyin: sudo modprobe ideapad_laptop"
+
+msgid "BIOS settings have pending changes that require a reboot to take effect."
+msgstr "BIOS ayarlarının geçerli olması için yeniden başlatma gerekiyor."
+
+msgid "Authentication was cancelled."
+msgstr "Kimlik doğrulama iptal edildi."
+
+msgid "Command failed (exit code %1)."
+msgstr "Komut başarısız oldu (çıkış kodu %1)."
+
+msgid "Refresh"
+msgstr "Yenile"
