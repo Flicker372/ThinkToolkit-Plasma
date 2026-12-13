@@ -146,6 +146,20 @@ read_flip_to_boot() {
     esac
 }
 
+read_laptop_model() {
+    local pv pf pn v
+    pv=$(read_attr /sys/class/dmi/id/product_version | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    pf=$(read_attr /sys/class/dmi/id/product_family | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    pn=$(read_attr /sys/class/dmi/id/product_name | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    for v in "$pv" "$pf" "$pn"; do
+        case "$v" in
+            ""|"None"|"To be filled by O.E.M."|"Not Applicable"|"Not Specified"|"System Version"|"System Product Name") ;;
+            *) echo "$v"; return 0 ;;
+        esac
+    done
+    return 1
+}
+
 find_cpu_temp_mc() {
     local h name t val=""
     for h in /sys/class/hwmon/hwmon*; do
@@ -241,11 +255,13 @@ cmd_status() {
         echo "battery_status="
     fi
 
-    local cpu_temp_mc fan_io fan_io_ok fan_io_reason
+    local cpu_temp_mc fan_io fan_io_ok fan_io_reason laptop_model
+    laptop_model=$(read_laptop_model || true)
     cpu_temp_mc=$(find_cpu_temp_mc || true)
     fan_io=$(check_fan_io)
     fan_io_ok=${fan_io%%|*}
     fan_io_reason=${fan_io#*|}
+    echo "laptop_model=$laptop_model"
     echo "cpu_temp_mc=$cpu_temp_mc"
     echo "fan_io_available=$fan_io_ok"
     echo "fan_io_reason=$fan_io_reason"

@@ -29,6 +29,7 @@ PlasmoidItem {
     property string fnLock: ""
     property string flipToBoot: ""
     property bool pendingReboot: false
+    property string laptopModel: ""
     property string batteryCapacity: ""
     property string batteryStatus: ""
     property real cpuTempC: 0
@@ -152,6 +153,7 @@ PlasmoidItem {
             flipToBoot = map["flip_to_boot"] || "";
         }
         pendingReboot = map["pending_reboot"] === "1";
+        laptopModel = map["laptop_model"] || "";
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
 

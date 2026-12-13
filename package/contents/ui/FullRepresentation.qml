@@ -37,7 +37,7 @@ ColumnLayout {
         Kirigami.Heading {
             Layout.fillWidth: true
             level: 3
-            text: i18n("Ideapad Toolkit")
+            text: applet.laptopModel !== "" ? applet.laptopModel : i18n("Ideapad Toolkit")
             elide: Text.ElideRight
         }
 

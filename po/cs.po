@@ -24,6 +24,24 @@ msgstr "Vzhled:"
 msgid "Show battery percentage and status in popup"
 msgstr "Zobrazit procento a stav baterie v okně"
 
+msgid "Battery %1%"
+msgstr "Baterie %1 %"
+
+msgid "Battery %1% · %2"
+msgstr "Baterie %1 % · %2"
+
+msgid "Charging"
+msgstr "Nabíjení"
+
+msgid "Discharging"
+msgstr "Vybíjení"
+
+msgid "Fully charged"
+msgstr "Plně nabito"
+
+msgid "Not charging"
+msgstr "Nenabíjí se"
+
 msgid "Show charging mode badge on panel icon"
 msgstr "Zobrazit odznak režimu nabíjení na ikoně panelu"
 
@@ -110,24 +128,6 @@ msgstr "Zámek Fn"
 
 msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
 msgstr "Přepnout klávesy F1–F12 mezi horkými a standardními funkčními klávesami (Fn+Esc)."
-
-msgid "Battery %1%"
-msgstr "Baterie %1 %"
-
-msgid "Battery %1% · %2"
-msgstr "Baterie %1 % · %2"
-
-msgid "Charging"
-msgstr "Nabíjení"
-
-msgid "Discharging"
-msgstr "Vybíjení"
-
-msgid "Fully charged"
-msgstr "Plně nabito"
-
-msgid "Not charging"
-msgstr "Nenabíjí se"
 
 msgid "Power mode: %1"
 msgstr "Režim výkonu: %1"

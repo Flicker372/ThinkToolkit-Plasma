@@ -24,6 +24,24 @@ msgstr "外观："
 msgid "Show battery percentage and status in popup"
 msgstr "在弹窗标题栏显示电池电量与状态"
 
+msgid "Battery %1%"
+msgstr "电池 %1%"
+
+msgid "Battery %1% · %2"
+msgstr "电池 %1% · %2"
+
+msgid "Charging"
+msgstr "充电中"
+
+msgid "Discharging"
+msgstr "放电中"
+
+msgid "Fully charged"
+msgstr "已充满"
+
+msgid "Not charging"
+msgstr "未充电"
+
 msgid "Show charging mode badge on panel icon"
 msgstr "在面板图标右下角显示充电模式角标"
 
@@ -110,24 +128,6 @@ msgstr "Fn 锁定"
 
 msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
 msgstr "切换 F1–F12 的热键 / 标准功能键行为（等同于 Fn+Esc）。"
-
-msgid "Battery %1%"
-msgstr "电池 %1%"
-
-msgid "Battery %1% · %2"
-msgstr "电池 %1% · %2"
-
-msgid "Charging"
-msgstr "充电中"
-
-msgid "Discharging"
-msgstr "放电中"
-
-msgid "Fully charged"
-msgstr "已充满"
-
-msgid "Not charging"
-msgstr "未充电"
 
 msgid "Power mode: %1"
 msgstr "电源模式：%1"

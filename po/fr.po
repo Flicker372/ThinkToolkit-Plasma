@@ -24,6 +24,24 @@ msgstr "Apparence :"
 msgid "Show battery percentage and status in popup"
 msgstr "Afficher le pourcentage et l'état de la batterie"
 
+msgid "Battery %1%"
+msgstr "Batterie %1 %"
+
+msgid "Battery %1% · %2"
+msgstr "Batterie %1 % · %2"
+
+msgid "Charging"
+msgstr "En charge"
+
+msgid "Discharging"
+msgstr "En décharge"
+
+msgid "Fully charged"
+msgstr "Chargée"
+
+msgid "Not charging"
+msgstr "Ne charge pas"
+
 msgid "Show charging mode badge on panel icon"
 msgstr "Afficher le badge de charge sur l'icône du panneau"
 
@@ -110,24 +128,6 @@ msgstr "Verrouillage Fn"
 
 msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
 msgstr "Basculer F1–F12 entre raccourcis et touches de fonction standard (Fn+Échap)."
-
-msgid "Battery %1%"
-msgstr "Batterie %1 %"
-
-msgid "Battery %1% · %2"
-msgstr "Batterie %1 % · %2"
-
-msgid "Charging"
-msgstr "En charge"
-
-msgid "Discharging"
-msgstr "En décharge"
-
-msgid "Fully charged"
-msgstr "Chargée"
-
-msgid "Not charging"
-msgstr "Ne charge pas"
 
 msgid "Power mode: %1"
 msgstr "Mode d'alimentation : %1"

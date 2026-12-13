@@ -24,6 +24,24 @@ msgstr "Görünüm:"
 msgid "Show battery percentage and status in popup"
 msgstr "Açılır pencerede pil yüzdesini ve durumunu göster"
 
+msgid "Battery %1%"
+msgstr "Pil %%1"
+
+msgid "Battery %1% · %2"
+msgstr "Pil %%1 · %2"
+
+msgid "Charging"
+msgstr "Şarj oluyor"
+
+msgid "Discharging"
+msgstr "Deşarj oluyor"
+
+msgid "Fully charged"
+msgstr "Tamamen şarj oldu"
+
+msgid "Not charging"
+msgstr "Şarj olmuyor"
+
 msgid "Show charging mode badge on panel icon"
 msgstr "Panel simgesinde şarj modu rozetini göster"
 
@@ -110,24 +128,6 @@ msgstr "Fn kilidi"
 
 msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
 msgstr "F1–F12 tuşlarını kısayol ve standart işlev tuşları arasında değiştir (Fn+Esc)."
-
-msgid "Battery %1%"
-msgstr "Pil %%1"
-
-msgid "Battery %1% · %2"
-msgstr "Pil %%1 · %2"
-
-msgid "Charging"
-msgstr "Şarj oluyor"
-
-msgid "Discharging"
-msgstr "Deşarj oluyor"
-
-msgid "Fully charged"
-msgstr "Tamamen şarj oldu"
-
-msgid "Not charging"
-msgstr "Şarj olmuyor"
 
 msgid "Power mode: %1"
 msgstr "Güç modu: %1"
