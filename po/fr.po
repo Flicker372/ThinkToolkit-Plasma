@@ -285,5 +285,17 @@ msgstr "VRAM %1"
 msgid "%1 W"
 msgstr "%1 W"
 
-msgid "Show center-screen OSD when power mode changes (Fn+Q)"
-msgstr "Afficher un OSD au centre de l'écran lors du changement de mode (Fn+Q)"
+msgid "Show center-screen OSD for hotkeys (Fn+Q / Fn+Esc)"
+msgstr "Afficher un OSD au centre de l'écran pour les raccourcis (Fn+Q / Fn+Esc)"
+
+msgid "Fn lock enabled"
+msgstr "Verrouillage Fn activé"
+
+msgid "Fn lock disabled"
+msgstr "Verrouillage Fn désactivé"
+
+msgid "F1–F12 function keys"
+msgstr "Touches de fonction F1–F12"
+
+msgid "F1–F12 hotkeys"
+msgstr "Touches de raccourci F1–F12"

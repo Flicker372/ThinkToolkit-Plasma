@@ -53,6 +53,7 @@ PlasmoidItem {
     property bool fanWriteInFlight: false
     property int queuedFanRpm: -1
     property double lastLocalProfileWriteMs: 0
+    property double lastLocalFnWriteMs: 0
     property string errorText: ""
     property int pendingWrites: 0
 
@@ -130,15 +131,29 @@ PlasmoidItem {
         onNewData: (sourceName, data) => {
             disconnectSource(sourceName);
             activeSource = "";
-            const newProf = (data["stdout"] || "").trim();
+            const out = (data["stdout"] || "").trim();
             const exitCode = data["exit code"];
-            if (newProf !== "" && newProf !== root.profile) {
-                root.profile = newProf;
-                if (Plasmoid.configuration.showProfileOsd
-                    && (Date.now() - root.lastLocalProfileWriteMs >= 1500)) {
-                    powerModeOsd.showProfile(newProf);
+            out.split("\n").forEach(line => {
+                const idx = line.indexOf("=");
+                if (idx <= 0) {
+                    return;
                 }
-            }
+                const key = line.slice(0, idx).trim();
+                const val = line.slice(idx + 1).trim();
+                if (key === "profile" && val !== "" && val !== root.profile) {
+                    root.profile = val;
+                    if (Plasmoid.configuration.showProfileOsd
+                        && (Date.now() - root.lastLocalProfileWriteMs >= 1500)) {
+                        powerModeOsd.showProfile(val);
+                    }
+                } else if (key === "fn_lock" && (val === "0" || val === "1") && val !== root.fnLock) {
+                    root.fnLock = val;
+                    if (Plasmoid.configuration.showProfileOsd
+                        && (Date.now() - root.lastLocalFnWriteMs >= 1500)) {
+                        powerModeOsd.showFnLock(val === "1");
+                    }
+                }
+            });
             if (exitCode === 0 && Plasmoid.configuration.showProfileOsd && !root.helperMissing) {
                 watcherRestartTimer.restart();
             }
@@ -146,10 +161,11 @@ PlasmoidItem {
 
         function ensureRunning() {
             if (activeSource !== "" || !root.loaded || root.helperMissing
-                || root.profile === "" || !Plasmoid.configuration.showProfileOsd) {
+                || (root.profile === "" && root.fnLock === "") || !Plasmoid.configuration.showProfileOsd) {
                 return;
             }
-            const cmd = root.helperPath + " watch-profile " + root.profile;
+            const cmd = root.helperPath + " watch-events "
+                        + (root.profile || "-") + " " + (root.fnLock || "-");
             activeSource = cmd;
             connectSource(cmd);
         }
@@ -356,6 +372,7 @@ PlasmoidItem {
 
     function setFnLock(on) {
         const v = on ? "1" : "0";
+        lastLocalFnWriteMs = Date.now();
         applySetting("set-fn-lock", v, () => { fnLock = v; });
     }
 

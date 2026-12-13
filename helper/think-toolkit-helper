@@ -15,6 +15,7 @@
 # Usage:
 #   think-toolkit-helper status
 #   think-toolkit-helper watch-profile [expected_profile]
+#   think-toolkit-helper watch-events  [expected_profile] [expected_fn_lock]
 #   think-toolkit-helper set-profile <low-power|balanced|performance|...>
 #   think-toolkit-helper set-charge  <Standard|Long_Life|Fast>
 #   think-toolkit-helper set-usb-charging <0|1>
@@ -543,9 +544,85 @@ finally:
 PYEOF
 }
 
+cmd_watch_events() {
+    local exp_prof=${1:-} exp_fn=${2:-}
+    local fn_hw="/sys/class/leds/platform::fnlock/brightness_hw_changed"
+    local fn_attr=""
+    [ -n "$VPC" ] && [ -r "$VPC/fn_lock" ] && fn_attr="$VPC/fn_lock"
+    [ -r "$fn_hw" ] || fn_hw=""
+    [ -n "${PROFILE_FILE:-}" ] && [ -r "$PROFILE_FILE" ] || PROFILE_FILE=""
+    [ -n "$PROFILE_FILE" ] || [ -n "$fn_hw" ] || [ -n "$fn_attr" ] || die "no watchable hardware event interface found" 2
+
+    python3 - "$PROFILE_FILE" "$fn_hw" "$fn_attr" "$exp_prof" "$exp_fn" <<'PYEOF'
+import os, select, sys
+
+prof_path, fn_hw_path, fn_attr_path = sys.argv[1], sys.argv[2], sys.argv[3]
+exp_prof = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else ""
+exp_fn = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != "-" else ""
+orig_ppid = os.getppid()
+
+def rd(fd):
+    return os.pread(fd, 64, 0).decode("utf-8", "replace").strip()
+
+fd_prof = os.open(prof_path, os.O_RDONLY) if prof_path else None
+fd_fn_hw = os.open(fn_hw_path, os.O_RDONLY) if fn_hw_path else None
+fd_fn_attr = os.open(fn_attr_path, os.O_RDONLY) if fn_attr_path else None
+
+try:
+    cur_prof = rd(fd_prof) if fd_prof is not None else ""
+    cur_fn = rd(fd_fn_attr) if fd_fn_attr is not None else (rd(fd_fn_hw) if fd_fn_hw is not None else "")
+    if fd_fn_hw is not None:
+        try:
+            rd(fd_fn_hw)
+        except OSError:
+            pass
+
+    if exp_prof and cur_prof and cur_prof != exp_prof:
+        print(f"profile={cur_prof}", flush=True)
+        sys.exit(0)
+    if exp_fn and cur_fn and cur_fn != exp_fn:
+        print(f"fn_lock={cur_fn}", flush=True)
+        sys.exit(0)
+
+    poller = select.poll()
+    if fd_prof is not None:
+        poller.register(fd_prof, select.POLLPRI | select.POLLERR)
+    if fd_fn_hw is not None:
+        poller.register(fd_fn_hw, select.POLLPRI | select.POLLERR)
+
+    timeout_ms = 5000 if (fd_fn_hw is not None or fd_fn_attr is None) else 500
+    while True:
+        events = poller.poll(timeout_ms)
+        if os.getppid() != orig_ppid:
+            sys.exit(0)
+        if fd_prof is not None:
+            new_prof = rd(fd_prof)
+            if new_prof and new_prof != cur_prof:
+                print(f"profile={new_prof}", flush=True)
+                sys.exit(0)
+        if fd_fn_hw is not None or fd_fn_attr is not None:
+            new_fn = ""
+            if fd_fn_hw is not None and any(f == fd_fn_hw for f, _ in events):
+                try:
+                    new_fn = rd(fd_fn_hw)
+                except OSError:
+                    pass
+            if not new_fn and fd_fn_attr is not None:
+                new_fn = rd(fd_fn_attr)
+            if new_fn in ("0", "1") and new_fn != cur_fn:
+                print(f"fn_lock={new_fn}", flush=True)
+                sys.exit(0)
+finally:
+    for fd in (fd_prof, fd_fn_hw, fd_fn_attr):
+        if fd is not None:
+            os.close(fd)
+PYEOF
+}
+
 case ${1:-} in
     status)           cmd_status ;;
     watch-profile)    cmd_watch_profile "${2:-}" ;;
+    watch-events)     cmd_watch_events "${2:-}" "${3:-}" ;;
     set-profile)      cmd_set_profile "${2:-}" ;;
     set-charge)       cmd_set_charge "${2:-}" ;;
     set-usb-charging) cmd_set_usb_charging "${2:-}" ;;
@@ -553,5 +630,5 @@ case ${1:-} in
     set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
     set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
     set-fan)          cmd_set_fan "${2:-}" ;;
-    *) die "usage: $0 status | watch-profile [cur] | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
+    *) die "usage: $0 status | watch-profile [cur] | watch-events [prof] [fn] | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
 esac

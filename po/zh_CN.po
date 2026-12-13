@@ -285,5 +285,17 @@ msgstr "显存 %1"
 msgid "%1 W"
 msgstr "%1 W"
 
-msgid "Show center-screen OSD when power mode changes (Fn+Q)"
-msgstr "切换电源模式时在屏幕中央显示图标提示（Fn+Q）"
+msgid "Show center-screen OSD for hotkeys (Fn+Q / Fn+Esc)"
+msgstr "按热键时在屏幕中央显示图标提示（Fn+Q / Fn+Esc）"
+
+msgid "Fn lock enabled"
+msgstr "Fn 锁定已开启"
+
+msgid "Fn lock disabled"
+msgstr "Fn 锁定已关闭"
+
+msgid "F1–F12 function keys"
+msgstr "F1–F12 标准功能键"
+
+msgid "F1–F12 hotkeys"
+msgstr "F1–F12 快捷热键"

@@ -44,7 +44,7 @@ KCM.SimpleKCM {
 
         QQC2.CheckBox {
             id: showOsdCheck
-            text: i18n("Show center-screen OSD when power mode changes (Fn+Q)")
+            text: i18n("Show center-screen OSD for hotkeys (Fn+Q / Fn+Esc)")
         }
 
         Item {

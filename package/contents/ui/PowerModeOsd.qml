@@ -73,6 +73,18 @@ PlasmaCore.Dialog {
         hideAnim.restart();
     }
 
+    function showFnLock(enabled) {
+        iconName = enabled ? "object-locked-symbolic" : "object-unlocked-symbolic";
+        titleText = enabled ? i18n("Fn lock enabled") : i18n("Fn lock disabled");
+        subtitleText = enabled ? i18n("F1–F12 function keys") : i18n("F1–F12 hotkeys");
+        accentColor = enabled ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.textColor;
+
+        hideAnim.stop();
+        opacity = 1.0;
+        visible = true;
+        hideAnim.restart();
+    }
+
     mainItem: Item {
         implicitWidth: Math.max(Kirigami.Units.gridUnit * 10, osdContent.implicitWidth + Kirigami.Units.largeSpacing * 2)
         implicitHeight: osdContent.implicitHeight + Kirigami.Units.largeSpacing * 2

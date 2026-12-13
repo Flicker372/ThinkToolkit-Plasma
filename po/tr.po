@@ -285,5 +285,17 @@ msgstr "VRAM %1"
 msgid "%1 W"
 msgstr "%1 W"
 
-msgid "Show center-screen OSD when power mode changes (Fn+Q)"
-msgstr "Güç modu değiştiğinde ekran ortasında simge göster (Fn+Q)"
+msgid "Show center-screen OSD for hotkeys (Fn+Q / Fn+Esc)"
+msgstr "Kısayol tuşları için ekran ortasında simge göster (Fn+Q / Fn+Esc)"
+
+msgid "Fn lock enabled"
+msgstr "Fn kilidi etkin"
+
+msgid "Fn lock disabled"
+msgstr "Fn kilidi devre dışı"
+
+msgid "F1–F12 function keys"
+msgstr "F1–F12 işlev tuşları"
+
+msgid "F1–F12 hotkeys"
+msgstr "F1–F12 kısayol tuşları"
