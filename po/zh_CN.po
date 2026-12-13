@@ -266,3 +266,12 @@ msgstr "已开启 (BIOS)"
 
 msgid "Disabled (BIOS)"
 msgstr "未开启 (BIOS)"
+
+msgid "Battery health %1% (%2 / %3 Wh)"
+msgstr "电池健康度 %1%（%2 / %3 Wh）"
+
+msgid "Battery health %1%"
+msgstr "电池健康度 %1%"
+
+msgid "Cycles: %1"
+msgstr "循环 %1 次"

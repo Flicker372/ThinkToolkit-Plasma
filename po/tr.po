@@ -266,3 +266,12 @@ msgstr "Etkin (BIOS)"
 
 msgid "Disabled (BIOS)"
 msgstr "Devre dışı (BIOS)"
+
+msgid "Battery health %1% (%2 / %3 Wh)"
+msgstr "Pil sağlığı %%1 (%2 / %3 Wh)"
+
+msgid "Battery health %1%"
+msgstr "Pil sağlığı %%1"
+
+msgid "Cycles: %1"
+msgstr "Döngü: %1"

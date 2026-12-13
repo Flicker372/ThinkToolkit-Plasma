@@ -33,6 +33,10 @@ PlasmoidItem {
     property string laptopModel: ""
     property string batteryCapacity: ""
     property string batteryStatus: ""
+    property string batteryCycles: ""
+    property string batteryHealthPct: ""
+    property string batteryFullWh: ""
+    property string batteryDesignWh: ""
     property real cpuTempC: 0
     property bool fanIoAvailable: false
     property string fanIoReason: ""
@@ -158,6 +162,10 @@ PlasmoidItem {
         laptopModel = map["laptop_model"] || "";
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
+        batteryCycles = map["battery_cycles"] || "";
+        batteryHealthPct = map["battery_health_pct"] || "";
+        batteryFullWh = map["battery_full_wh"] || "";
+        batteryDesignWh = map["battery_design_wh"] || "";
 
         const mc = parseInt(map["cpu_temp_mc"] || "", 10);
         cpuTempC = isNaN(mc) ? 0 : (mc / 1000.0);

@@ -281,9 +281,42 @@ cmd_status() {
     if [ -n "$BAT" ]; then
         echo "battery_capacity=$(read_attr "$BAT/capacity")"
         echo "battery_status=$(read_attr "$BAT/status")"
+        python3 - "$BAT" <<'PYEOF'
+import os, sys
+bat = sys.argv[1]
+def rd(name):
+    p = os.path.join(bat, name)
+    if os.path.isfile(p):
+        try:
+            return int(open(p).read().strip())
+        except Exception:
+            pass
+    return None
+
+cyc = rd("cycle_count")
+print(f"battery_cycles={cyc if cyc is not None and cyc >= 0 else ''}")
+ef, ed = rd("energy_full"), rd("energy_full_design")
+cf, cd = rd("charge_full"), rd("charge_full_design")
+if ef and ed and ed > 0:
+    print(f"battery_health_pct={ef * 100.0 / ed:.1f}")
+    print(f"battery_full_wh={ef / 1e6:.1f}")
+    print(f"battery_design_wh={ed / 1e6:.1f}")
+elif cf and cd and cd > 0:
+    print(f"battery_health_pct={cf * 100.0 / cd:.1f}")
+    print("battery_full_wh=")
+    print("battery_design_wh=")
+else:
+    print("battery_health_pct=")
+    print("battery_full_wh=")
+    print("battery_design_wh=")
+PYEOF
     else
         echo "battery_capacity="
         echo "battery_status="
+        echo "battery_cycles="
+        echo "battery_health_pct="
+        echo "battery_full_wh="
+        echo "battery_design_wh="
     fi
 
     local cpu_temp_mc fan_io fan_io_ok fan_io_reason laptop_model

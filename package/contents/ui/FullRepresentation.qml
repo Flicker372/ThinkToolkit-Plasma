@@ -192,6 +192,29 @@ ColumnLayout {
         }
     }
 
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        visible: text !== ""
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: {
+            const parts = [];
+            if (applet.batteryHealthPct !== "") {
+                if (applet.batteryFullWh !== "" && applet.batteryDesignWh !== "") {
+                    parts.push(i18n("Battery health %1% (%2 / %3 Wh)",
+                                    applet.batteryHealthPct, applet.batteryFullWh, applet.batteryDesignWh));
+                } else {
+                    parts.push(i18n("Battery health %1%", applet.batteryHealthPct));
+                }
+            }
+            if (applet.batteryCycles !== "") {
+                parts.push(i18n("Cycles: %1", applet.batteryCycles));
+            }
+            return parts.join(" · ");
+        }
+    }
+
     // ---- fan control ----
     Kirigami.InlineMessage {
         Layout.fillWidth: true

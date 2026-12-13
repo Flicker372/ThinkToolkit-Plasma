@@ -266,3 +266,12 @@ msgstr "Zapnuto (BIOS)"
 
 msgid "Disabled (BIOS)"
 msgstr "Vypnuto (BIOS)"
+
+msgid "Battery health %1% (%2 / %3 Wh)"
+msgstr "Zdraví baterie %1 % (%2 / %3 Wh)"
+
+msgid "Battery health %1%"
+msgstr "Zdraví baterie %1 %"
+
+msgid "Cycles: %1"
+msgstr "Cykly: %1"
