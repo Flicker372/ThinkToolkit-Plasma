@@ -20,6 +20,7 @@
 #   ideapad-toolkit-helper set-usb-battery  <0|1>
 #   ideapad-toolkit-helper set-fn-lock      <0|1>
 #   ideapad-toolkit-helper set-flip-to-boot <0|1>
+#   ideapad-toolkit-helper set-fan          <0|100..6500>  (0 = BIOS auto, ThinkBook 0x68/0x6C EC port)
 
 set -u
 export LC_ALL=C
@@ -145,6 +146,44 @@ read_flip_to_boot() {
     esac
 }
 
+find_cpu_temp_mc() {
+    local h name t val=""
+    for h in /sys/class/hwmon/hwmon*; do
+        name=$(read_attr "$h/name")
+        case "$name" in
+            k10temp|coretemp|zenpower)
+                for t in "$h"/temp*_input; do
+                    [ -r "$t" ] || continue
+                    val=$(read_attr "$t")
+                    [ -n "$val" ] && { echo "$val"; return 0; }
+                done
+                ;;
+        esac
+    done
+    for t in /sys/class/thermal/thermal_zone*/temp; do
+        [ -r "$t" ] || continue
+        val=$(read_attr "$t")
+        [ -n "$val" ] && { echo "$val"; return 0; }
+    done
+    return 1
+}
+
+check_fan_io() {
+    if [ ! -e /dev/port ]; then
+        echo "0|/dev/port not available"
+        return
+    fi
+    if [ -r /sys/kernel/security/lockdown ]; then
+        local ld
+        ld=$(read_attr /sys/kernel/security/lockdown)
+        if [[ "$ld" != *"[none]"* ]]; then
+            echo "0|Kernel lockdown ($ld) blocks /dev/port I/O (Secure Boot)"
+            return
+        fi
+    fi
+    echo "1|"
+}
+
 # --- commands ------------------------------------------------------------------
 
 cmd_status() {
@@ -201,6 +240,15 @@ cmd_status() {
         echo "battery_capacity="
         echo "battery_status="
     fi
+
+    local cpu_temp_mc fan_io fan_io_ok fan_io_reason
+    cpu_temp_mc=$(find_cpu_temp_mc || true)
+    fan_io=$(check_fan_io)
+    fan_io_ok=${fan_io%%|*}
+    fan_io_reason=${fan_io#*|}
+    echo "cpu_temp_mc=$cpu_temp_mc"
+    echo "fan_io_available=$fan_io_ok"
+    echo "fan_io_reason=$fan_io_reason"
 }
 
 cmd_set_profile() {
@@ -290,6 +338,44 @@ PYEOF
     [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF${err:+ ($err)}" 5
 }
 
+cmd_set_fan() {
+    local rpm=${1:-}
+    [[ "$rpm" =~ ^[0-9]+$ ]] || die "RPM must be a non-negative integer (0 for auto, or 100..6500)" 2
+    if [ "$rpm" -ne 0 ] && { [ "$rpm" -lt 100 ] || [ "$rpm" -gt 6500 ]; }; then
+        die "RPM must be 0 (auto) or between 100 and 6500" 2
+    fi
+    [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
+
+    local fan_io fan_io_ok fan_io_reason
+    fan_io=$(check_fan_io)
+    fan_io_ok=${fan_io%%|*}
+    fan_io_reason=${fan_io#*|}
+    [ "$fan_io_ok" = "1" ] || die "${fan_io_reason:-/dev/port not available}" 5
+
+    local val=0 err="" rc=0
+    if [ "$rpm" -gt 0 ]; then
+        val=$(( (rpm + 50) / 100 ))
+        [ "$val" -lt 1 ] && val=1
+        [ "$val" -gt 65 ] && val=65
+    fi
+
+    err=$(python3 - "$val" 2>&1 <<'PYEOF'
+import os, sys, time
+val = int(sys.argv[1])
+fd = os.open("/dev/port", os.O_RDWR)
+try:
+    os.lseek(fd, 0x6C, os.SEEK_SET)
+    os.write(fd, b"\x46")
+    time.sleep(0.005)
+    os.lseek(fd, 0x68, os.SEEK_SET)
+    os.write(fd, bytes([val]))
+finally:
+    os.close(fd)
+PYEOF
+    ) || rc=$?
+    [ "$rc" -eq 0 ] || die "failed to write fan EC port${err:+ ($err)}" 5
+}
+
 case ${1:-} in
     status)           cmd_status ;;
     set-profile)      cmd_set_profile "${2:-}" ;;
@@ -298,5 +384,6 @@ case ${1:-} in
     set-usb-battery)  cmd_set_usb_battery "${2:-}" ;;
     set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
     set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
-    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1>" 2 ;;
+    set-fan)          cmd_set_fan "${2:-}" ;;
+    *) die "usage: $0 status | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
 esac

@@ -171,6 +171,131 @@ ColumnLayout {
         }
     }
 
+    // ---- fan control ----
+    Kirigami.InlineMessage {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        visible: applet.loaded && Plasmoid.configuration.enableEcFanControl && !applet.fanIoAvailable
+        type: Kirigami.MessageType.Information
+        text: applet.fanIoReason
+              ? i18n("EC fan control unavailable: %1", applet.fanIoReason)
+              : i18n("EC fan control is unavailable (/dev/port cannot be accessed).")
+    }
+
+    RowLayout {
+        visible: Plasmoid.configuration.enableEcFanControl && applet.fanIoAvailable
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        Layout.fillWidth: true
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 4
+            text: i18n("Fan control")
+        }
+
+        PlasmaComponents3.Label {
+            opacity: 0.75
+            font: Kirigami.Theme.smallFont
+            text: {
+                const tempPart = applet.cpuTempC > 0 ? i18n("CPU %1 °C", Math.round(applet.cpuTempC)) + " · " : "";
+                const fanPart = applet.fanControlMode === "auto"
+                                ? i18n("BIOS auto")
+                                : i18n("%1 RPM", applet.targetFanRpm);
+                return tempPart + fanPart;
+            }
+        }
+    }
+
+    RowLayout {
+        visible: Plasmoid.configuration.enableEcFanControl && applet.fanIoAvailable
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+
+        PlasmaComponents3.Button {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            checkable: true
+            checked: applet.fanControlMode === "auto"
+            text: i18n("Auto (BIOS)")
+            onClicked: {
+                applet.setFanAuto();
+                checked = Qt.binding(() => applet.fanControlMode === "auto");
+            }
+        }
+
+        PlasmaComponents3.Button {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            checkable: true
+            checked: applet.fanControlMode === "curve"
+            text: i18n("Temp curve")
+            onClicked: {
+                applet.startFanCurve();
+                checked = Qt.binding(() => applet.fanControlMode === "curve");
+            }
+        }
+
+        PlasmaComponents3.Button {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            checkable: true
+            checked: applet.fanControlMode === "manual"
+            text: i18n("Manual")
+            onClicked: {
+                applet.setFanManual(Math.round(fanSlider.value));
+                checked = Qt.binding(() => applet.fanControlMode === "manual");
+            }
+        }
+    }
+
+    RowLayout {
+        visible: Plasmoid.configuration.enableEcFanControl
+                 && applet.fanIoAvailable
+                 && applet.fanControlMode === "manual"
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+
+        PlasmaComponents3.Slider {
+            id: fanSlider
+            Layout.fillWidth: true
+            from: 1000
+            to: Plasmoid.configuration.maxFanRpm
+            stepSize: 100
+            value: applet.manualFanRpm
+            onPressedChanged: {
+                if (!pressed) {
+                    applet.setFanManual(Math.round(value));
+                    value = Qt.binding(() => applet.manualFanRpm);
+                }
+            }
+        }
+
+        PlasmaComponents3.Label {
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+            horizontalAlignment: Text.AlignRight
+            text: i18n("%1 RPM", Math.round(fanSlider.value))
+        }
+
+        PlasmaComponents3.Button {
+            text: i18n("Max")
+            onClicked: {
+                applet.setFanManual(Plasmoid.configuration.maxFanRpm);
+            }
+        }
+    }
+
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        visible: Plasmoid.configuration.enableEcFanControl
+                 && applet.fanIoAvailable
+                 && applet.fanControlMode === "curve"
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18n("Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit.",
+                   Plasmoid.configuration.safetyTemp)
+    }
+
     // ---- other ----
     RowLayout {
         visible: full.hasOtherSection

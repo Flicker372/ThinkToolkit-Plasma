@@ -158,3 +158,96 @@ msgstr "命令执行失败（退出码 %1）。"
 
 msgid "Refresh"
 msgstr "刷新"
+
+msgid "Fan control"
+msgstr "风扇控制"
+
+msgid "EC fan control:"
+msgstr "EC 风扇控制："
+
+msgid "Enable ThinkBook EC port fan control (0x68/0x6C)"
+msgstr "启用 ThinkBook EC 端口风扇控制（0x68/0x6C）"
+
+msgid "Direct EC port control is verified on ThinkBook 15 G3 ACL and 16p series. Other models may use different EC registers."
+msgstr "直写 EC 端口控制已在 ThinkBook 15 G3 ACL 和 16p 系列上验证；其他机型可能使用不同的 EC 寄存器。"
+
+msgid "Max fan speed (RPM):"
+msgstr "最大风扇转速（RPM）："
+
+msgid "Safety max-speed temp (°C):"
+msgstr "安全满速温度（°C）："
+
+msgid "Temperature curve (6 points)"
+msgstr "温控曲线（6 个节点）"
+
+msgid "Presets:"
+msgstr "预设："
+
+msgid "Balanced"
+msgstr "均衡"
+
+msgid "Full speed"
+msgstr "全速"
+
+msgid "Point %1:"
+msgstr "节点 %1："
+
+msgid "Hysteresis (anti-oscillation)"
+msgstr "滞后防抖（避免频繁掉转）"
+
+msgid "Ramp-up min delta (RPM):"
+msgstr "升温触发最小转速差（RPM）："
+
+msgid "Ramp-down min delta (RPM):"
+msgstr "降温触发最小转速差（RPM）："
+
+msgid "Ramp-up min interval (s):"
+msgstr "升温写入最小间隔（秒）："
+
+msgid "Ramp-down min interval (s):"
+msgstr "降温写入最小间隔（秒）："
+
+msgid "EC fan control unavailable: %1"
+msgstr "EC 风扇控制不可用：%1"
+
+msgid "EC fan control is unavailable (/dev/port cannot be accessed)."
+msgstr "EC 风扇控制不可用（无法访问 /dev/port）。"
+
+msgid "CPU %1 °C"
+msgstr "CPU %1 °C"
+
+msgid "BIOS auto"
+msgstr "BIOS 自动"
+
+msgid "%1 RPM"
+msgstr "%1 RPM"
+
+msgid "Auto (BIOS)"
+msgstr "自动 (BIOS)"
+
+msgid "Temp curve"
+msgstr "温控曲线"
+
+msgid "Manual"
+msgstr "手动转速"
+
+msgid "Max"
+msgstr "全速"
+
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgstr "按温控曲线运行中（≥ %1 °C 强制满速），可在“配置 Ideapad Toolkit”中修改曲线节点。"
+
+msgid "CPU: %1 °C · Fan: Auto"
+msgstr "CPU：%1 °C · 风扇：自动"
+
+msgid "CPU: %1 °C · Fan: %2 RPM"
+msgstr "CPU：%1 °C · 风扇：%2 RPM"
+
+msgid "Fan: Auto (BIOS)"
+msgstr "风扇：自动 (BIOS)"
+
+msgid "Fan: Curve"
+msgstr "风扇：温控曲线"
+
+msgid "Fan: Max (%1 RPM)"
+msgstr "风扇：全速 (%1 RPM)"

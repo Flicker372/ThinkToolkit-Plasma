@@ -158,3 +158,96 @@ msgstr "Příkaz selhal (návratový kód %1)."
 
 msgid "Refresh"
 msgstr "Obnovit"
+
+msgid "Fan control"
+msgstr "Ovládání ventilátoru"
+
+msgid "EC fan control:"
+msgstr "Ovládání EC ventilátoru:"
+
+msgid "Enable ThinkBook EC port fan control (0x68/0x6C)"
+msgstr "Povolit ovládání ventilátoru přes EC port ThinkBook (0x68/0x6C)"
+
+msgid "Direct EC port control is verified on ThinkBook 15 G3 ACL and 16p series. Other models may use different EC registers."
+msgstr "Přímé ovládání EC portu je ověřeno na řadě ThinkBook 15 G3 ACL a 16p. Jiné modely mohou mít odlišné registry."
+
+msgid "Max fan speed (RPM):"
+msgstr "Max. otáčky ventilátoru (RPM):"
+
+msgid "Safety max-speed temp (°C):"
+msgstr "Bezpečnostní teplota pro plné otáčky (°C):"
+
+msgid "Temperature curve (6 points)"
+msgstr "Teplotní křivka (6 bodů)"
+
+msgid "Presets:"
+msgstr "Předvolby:"
+
+msgid "Balanced"
+msgstr "Vyvážená"
+
+msgid "Full speed"
+msgstr "Plná rychlost"
+
+msgid "Point %1:"
+msgstr "Bod %1:"
+
+msgid "Hysteresis (anti-oscillation)"
+msgstr "Hystereze (proti kolísání)"
+
+msgid "Ramp-up min delta (RPM):"
+msgstr "Min. rozdíl při zrychlení (RPM):"
+
+msgid "Ramp-down min delta (RPM):"
+msgstr "Min. rozdíl při zpomalení (RPM):"
+
+msgid "Ramp-up min interval (s):"
+msgstr "Min. interval při zrychlení (s):"
+
+msgid "Ramp-down min interval (s):"
+msgstr "Min. interval při zpomalení (s):"
+
+msgid "EC fan control unavailable: %1"
+msgstr "Ovládání EC ventilátoru není dostupné: %1"
+
+msgid "EC fan control is unavailable (/dev/port cannot be accessed)."
+msgstr "Ovládání EC ventilátoru není dostupné (nelze přistoupit k /dev/port)."
+
+msgid "CPU %1 °C"
+msgstr "CPU %1 °C"
+
+msgid "BIOS auto"
+msgstr "BIOS auto"
+
+msgid "%1 RPM"
+msgstr "%1 RPM"
+
+msgid "Auto (BIOS)"
+msgstr "Auto (BIOS)"
+
+msgid "Temp curve"
+msgstr "Křivka"
+
+msgid "Manual"
+msgstr "Ručně"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgstr "Řídí se křivkou (nouzové plné otáčky při %1 °C). Body upravte v nastavení."
+
+msgid "CPU: %1 °C · Fan: Auto"
+msgstr "CPU: %1 °C · Ventilátor: Auto"
+
+msgid "CPU: %1 °C · Fan: %2 RPM"
+msgstr "CPU: %1 °C · Ventilátor: %2 RPM"
+
+msgid "Fan: Auto (BIOS)"
+msgstr "Ventilátor: Auto (BIOS)"
+
+msgid "Fan: Curve"
+msgstr "Ventilátor: Křivka"
+
+msgid "Fan: Max (%1 RPM)"
+msgstr "Ventilátor: Max (%1 RPM)"

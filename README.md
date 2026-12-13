@@ -12,6 +12,7 @@
 | 电池模式 USB 持续供电 | `/sys/class/firmware-attributes/thinklmi/attributes/ChargeInBatteryMode` |
 | 开盖开机（Flip to Boot） | `/sys/firmware/efi/efivars/FBSWIF-d743491e-f484-4952-a87d-8d5dd189b70c` |
 | Fn 锁定 | `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:*/fn_lock` |
+| 风扇转速 / 温控曲线（ThinkBook EC） | `/dev/port` 直写 `0x6C` (`0x46`) → `0x68` (`RPM/100`，`0` 交还 BIOS 自动) + `hwmon` CPU 温度 |
 
 > 各功能会根据当前机型和内核自动显示或隐藏（未提供对应硬件接口时不显示）。
 
@@ -49,9 +50,11 @@ pkexec /usr/local/libexec/ideapad-toolkit-helper set-usb-charging 1
 pkexec /usr/local/libexec/ideapad-toolkit-helper set-usb-battery 1
 pkexec /usr/local/libexec/ideapad-toolkit-helper set-flip-to-boot 1
 pkexec /usr/local/libexec/ideapad-toolkit-helper set-fn-lock 0
+pkexec /usr/local/libexec/ideapad-toolkit-helper set-fan 3500           # 0 = 交还 BIOS 自动，或 100..6500 RPM
 ```
 
 ## 说明
 
 - Plasma 自带的电池小部件也能切换电源模式（通过 power-profiles-daemon），两者会保持同步。
-- 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示。
+- 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示；ThinkBook 15 G3 ACL 上 `ChargeInBatteryMode` 写入会返回 `Access Denied`（BIOS 只读）。
+- **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线与非对称滞后防抖（升温快、降温慢）及高温安全满速保护。如不希望使用，可在“配置 Ideapad Toolkit → 风扇控制”中关闭。

@@ -158,3 +158,96 @@ msgstr "Échec de la commande (code %1)."
 
 msgid "Refresh"
 msgstr "Actualiser"
+
+msgid "Fan control"
+msgstr "Contrôle du ventilateur"
+
+msgid "EC fan control:"
+msgstr "Contrôle EC du ventilateur :"
+
+msgid "Enable ThinkBook EC port fan control (0x68/0x6C)"
+msgstr "Activer le contrôle du ventilateur via ports EC ThinkBook (0x68/0x6C)"
+
+msgid "Direct EC port control is verified on ThinkBook 15 G3 ACL and 16p series. Other models may use different EC registers."
+msgstr "Vérifié sur les ThinkBook 15 G3 ACL et 16p. D'autres modèles peuvent utiliser des registres différents."
+
+msgid "Max fan speed (RPM):"
+msgstr "Vitesse max. du ventilateur (RPM) :"
+
+msgid "Safety max-speed temp (°C):"
+msgstr "Température de sécurité pleine vitesse (°C) :"
+
+msgid "Temperature curve (6 points)"
+msgstr "Courbe de température (6 points)"
+
+msgid "Presets:"
+msgstr "Préréglages :"
+
+msgid "Balanced"
+msgstr "Équilibré"
+
+msgid "Full speed"
+msgstr "Vitesse max."
+
+msgid "Point %1:"
+msgstr "Point %1 :"
+
+msgid "Hysteresis (anti-oscillation)"
+msgstr "Hystérésis (anti-oscillation)"
+
+msgid "Ramp-up min delta (RPM):"
+msgstr "Delta min. en montée (RPM) :"
+
+msgid "Ramp-down min delta (RPM):"
+msgstr "Delta min. en descente (RPM) :"
+
+msgid "Ramp-up min interval (s):"
+msgstr "Intervalle min. en montée (s) :"
+
+msgid "Ramp-down min interval (s):"
+msgstr "Intervalle min. en descente (s) :"
+
+msgid "EC fan control unavailable: %1"
+msgstr "Contrôle EC indisponible : %1"
+
+msgid "EC fan control is unavailable (/dev/port cannot be accessed)."
+msgstr "Contrôle EC indisponible (accès à /dev/port impossible)."
+
+msgid "CPU %1 °C"
+msgstr "CPU %1 °C"
+
+msgid "BIOS auto"
+msgstr "BIOS auto"
+
+msgid "%1 RPM"
+msgstr "%1 RPM"
+
+msgid "Auto (BIOS)"
+msgstr "Auto (BIOS)"
+
+msgid "Temp curve"
+msgstr "Courbe"
+
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgstr "Suit la courbe (pleine vitesse de sécurité à %1 °C). Modifiable dans la configuration."
+
+msgid "CPU: %1 °C · Fan: Auto"
+msgstr "CPU : %1 °C · Ventilateur : Auto"
+
+msgid "CPU: %1 °C · Fan: %2 RPM"
+msgstr "CPU : %1 °C · Ventilateur : %2 RPM"
+
+msgid "Fan: Auto (BIOS)"
+msgstr "Ventilateur : Auto (BIOS)"
+
+msgid "Fan: Curve"
+msgstr "Ventilateur : Courbe"
+
+msgid "Fan: Max (%1 RPM)"
+msgstr "Ventilateur : Max (%1 RPM)"

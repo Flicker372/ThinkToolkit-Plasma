@@ -18,4 +18,30 @@
       <default>true</default>
     </entry>
   </group>
+  <group name="FanControl">
+    <entry name="enableEcFanControl" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="maxFanRpm" type="Int">
+      <default>5200</default>
+    </entry>
+    <entry name="safetyTemp" type="Int">
+      <default>95</default>
+    </entry>
+    <entry name="upHysteresisRpm" type="Int">
+      <default>300</default>
+    </entry>
+    <entry name="downHysteresisRpm" type="Int">
+      <default>800</default>
+    </entry>
+    <entry name="upMinIntervalSec" type="Int">
+      <default>10</default>
+    </entry>
+    <entry name="downMinIntervalSec" type="Int">
+      <default>30</default>
+    </entry>
+    <entry name="fanCurve" type="String">
+      <default>30:35,50:50,60:65,70:80,80:95,90:100</default>
+    </entry>
+  </group>
 </kcfg>

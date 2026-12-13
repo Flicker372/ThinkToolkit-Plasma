@@ -10,4 +10,9 @@ ConfigModel {
         icon: "configure"
         source: "ConfigGeneral.qml"
     }
+    ConfigCategory {
+        name: i18n("Fan control")
+        icon: "speedometer"
+        source: "ConfigFan.qml"
+    }
 }

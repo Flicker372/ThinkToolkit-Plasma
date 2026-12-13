@@ -158,3 +158,96 @@ msgstr "Komut başarısız oldu (çıkış kodu %1)."
 
 msgid "Refresh"
 msgstr "Yenile"
+
+msgid "Fan control"
+msgstr "Fan kontrolü"
+
+msgid "EC fan control:"
+msgstr "EC fan kontrolü:"
+
+msgid "Enable ThinkBook EC port fan control (0x68/0x6C)"
+msgstr "ThinkBook EC port fan kontrolünü etkinleştir (0x68/0x6C)"
+
+msgid "Direct EC port control is verified on ThinkBook 15 G3 ACL and 16p series. Other models may use different EC registers."
+msgstr "ThinkBook 15 G3 ACL ve 16p serisinde doğrulanmıştır. Diğer modeller farklı EC kayıtları kullanabilir."
+
+msgid "Max fan speed (RPM):"
+msgstr "Maks. fan hızı (RPM):"
+
+msgid "Safety max-speed temp (°C):"
+msgstr "Güvenlik tam hız sıcaklığı (°C):"
+
+msgid "Temperature curve (6 points)"
+msgstr "Sıcaklık eğrisi (6 nokta)"
+
+msgid "Presets:"
+msgstr "Ön ayarlar:"
+
+msgid "Balanced"
+msgstr "Dengeli"
+
+msgid "Full speed"
+msgstr "Tam hız"
+
+msgid "Point %1:"
+msgstr "Nokta %1:"
+
+msgid "Hysteresis (anti-oscillation)"
+msgstr "Histerezis (dalgalanma önleme)"
+
+msgid "Ramp-up min delta (RPM):"
+msgstr "Hızlanma min. fark (RPM):"
+
+msgid "Ramp-down min delta (RPM):"
+msgstr "Yavaşlama min. fark (RPM):"
+
+msgid "Ramp-up min interval (s):"
+msgstr "Hızlanma min. aralık (sn):"
+
+msgid "Ramp-down min interval (s):"
+msgstr "Yavaşlama min. aralık (sn):"
+
+msgid "EC fan control unavailable: %1"
+msgstr "EC fan kontrolü kullanılamıyor: %1"
+
+msgid "EC fan control is unavailable (/dev/port cannot be accessed)."
+msgstr "EC fan kontrolü kullanılamıyor (/dev/port erişilemiyor)."
+
+msgid "CPU %1 °C"
+msgstr "CPU %1 °C"
+
+msgid "BIOS auto"
+msgstr "BIOS otomatik"
+
+msgid "%1 RPM"
+msgstr "%1 RPM"
+
+msgid "Auto (BIOS)"
+msgstr "Otomatik (BIOS)"
+
+msgid "Temp curve"
+msgstr "Sıcaklık eğrisi"
+
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "Max"
+msgstr "Maks"
+
+msgid "Following curve (safety max speed at %1 °C). Edit points in Configure Ideapad Toolkit."
+msgstr "Eğri izleniyor (%1 °C'de güvenlik tam hızı). Noktaları yapılandırmadan düzenleyin."
+
+msgid "CPU: %1 °C · Fan: Auto"
+msgstr "CPU: %1 °C · Fan: Otomatik"
+
+msgid "CPU: %1 °C · Fan: %2 RPM"
+msgstr "CPU: %1 °C · Fan: %2 RPM"
+
+msgid "Fan: Auto (BIOS)"
+msgstr "Fan: Otomatik (BIOS)"
+
+msgid "Fan: Curve"
+msgstr "Fan: Eğri"
+
+msgid "Fan: Max (%1 RPM)"
+msgstr "Fan: Maks (%1 RPM)"

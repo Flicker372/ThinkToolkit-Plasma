@@ -31,6 +31,14 @@ PlasmoidItem {
     property bool pendingReboot: false
     property string batteryCapacity: ""
     property string batteryStatus: ""
+    property real cpuTempC: 0
+    property bool fanIoAvailable: false
+    property string fanIoReason: ""
+    property string fanControlMode: "auto" // "auto" | "curve" | "manual"
+    property int manualFanRpm: 3000
+    property int targetFanRpm: 0
+    property int lastWrittenFanRpm: -1
+    property double lastFanWriteMs: 0
     property string errorText: ""
     property int pendingWrites: 0
 
@@ -144,6 +152,15 @@ PlasmoidItem {
         pendingReboot = map["pending_reboot"] === "1";
         batteryCapacity = map["battery_capacity"] || "";
         batteryStatus = map["battery_status"] || "";
+
+        const mc = parseInt(map["cpu_temp_mc"] || "", 10);
+        cpuTempC = isNaN(mc) ? 0 : (mc / 1000.0);
+        fanIoAvailable = map["fan_io_available"] === "1";
+        fanIoReason = map["fan_io_reason"] || "";
+
+        if (fanControlMode === "curve" && Plasmoid.configuration.enableEcFanControl && fanIoAvailable) {
+            evaluateFanCurve();
+        }
     }
 
     function refresh() {
@@ -255,8 +272,129 @@ PlasmoidItem {
         setProfile(next);
     }
 
+    // ---- EC fan control (ThinkBook 0x68/0x6C) ----
+    function parseFanCurve() {
+        const pts = [];
+        (Plasmoid.configuration.fanCurve || "").split(",").forEach(part => {
+            const kv = part.split(":");
+            if (kv.length === 2) {
+                const t = parseInt(kv[0], 10);
+                const s = parseInt(kv[1], 10);
+                if (!isNaN(t) && !isNaN(s)) {
+                    pts.push({ t: t, s: s });
+                }
+            }
+        });
+        pts.sort((a, b) => a.t - b.t);
+        return pts;
+    }
+
+    function computeCurveRpm(tempC) {
+        const maxRpm = Plasmoid.configuration.maxFanRpm;
+        const safetyTemp = Plasmoid.configuration.safetyTemp;
+        if (tempC >= safetyTemp) {
+            return maxRpm;
+        }
+        const pts = parseFanCurve();
+        if (pts.length === 0) {
+            return Math.round(maxRpm * 0.5 / 100) * 100;
+        }
+        let pct = pts[0].s;
+        if (tempC <= pts[0].t) {
+            pct = pts[0].s;
+        } else if (tempC >= pts[pts.length - 1].t) {
+            pct = pts[pts.length - 1].s;
+        } else {
+            for (let i = 0; i < pts.length - 1; i++) {
+                if (tempC >= pts[i].t && tempC <= pts[i + 1].t) {
+                    const span = pts[i + 1].t - pts[i].t;
+                    const ratio = span > 0 ? (tempC - pts[i].t) / span : 0;
+                    pct = pts[i].s + ratio * (pts[i + 1].s - pts[i].s);
+                    break;
+                }
+            }
+        }
+        const raw = Math.round((maxRpm * Math.max(0, Math.min(100, pct)) / 100) / 100) * 100;
+        return raw === 0 ? 0 : Math.max(1000, Math.min(maxRpm, raw));
+    }
+
+    function writeFanRpm(rpm) {
+        if (!fanIoAvailable) {
+            return;
+        }
+        const val = Math.max(0, Math.min(6500, Math.round(rpm / 100) * 100));
+        errorText = "";
+        executable.run("pkexec " + helperPath + " set-fan " + val, (code, stdout, stderr) => {
+            if (code !== 0) {
+                if (code === 126) {
+                    errorText = i18n("Authentication was cancelled.");
+                } else {
+                    errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
+                }
+                if (fanControlMode === "curve") {
+                    fanControlMode = "auto";
+                }
+            } else {
+                lastWrittenFanRpm = val;
+                lastFanWriteMs = Date.now();
+                targetFanRpm = val;
+            }
+        });
+    }
+
+    function evaluateFanCurve() {
+        if (cpuTempC <= 0) {
+            return;
+        }
+        const desired = computeCurveRpm(cpuTempC);
+        targetFanRpm = desired;
+
+        if (lastWrittenFanRpm < 0) {
+            writeFanRpm(desired);
+            return;
+        }
+
+        const now = Date.now();
+        const elapsedSec = (now - lastFanWriteMs) / 1000.0;
+        const delta = desired - lastWrittenFanRpm;
+        const emergency = cpuTempC >= (Plasmoid.configuration.safetyTemp - 5) && delta > 0;
+
+        if (emergency) {
+            writeFanRpm(desired);
+        } else if (delta >= Plasmoid.configuration.upHysteresisRpm
+                   && elapsedSec >= Plasmoid.configuration.upMinIntervalSec) {
+            writeFanRpm(desired);
+        } else if (-delta >= Plasmoid.configuration.downHysteresisRpm
+                   && elapsedSec >= Plasmoid.configuration.downMinIntervalSec) {
+            writeFanRpm(desired);
+        }
+    }
+
+    function setFanAuto() {
+        fanControlMode = "auto";
+        targetFanRpm = 0;
+        lastWrittenFanRpm = -1;
+        writeFanRpm(0);
+    }
+
+    function startFanCurve() {
+        fanControlMode = "curve";
+        lastWrittenFanRpm = -1;
+        evaluateFanCurve();
+    }
+
+    function setFanManual(rpm) {
+        const clamped = Math.max(1000, Math.min(Plasmoid.configuration.maxFanRpm, Math.round(rpm / 100) * 100));
+        fanControlMode = "manual";
+        manualFanRpm = clamped;
+        targetFanRpm = clamped;
+        writeFanRpm(clamped);
+    }
+
     Timer {
-        interval: root.expanded ? 2000 : (Math.max(2, Plasmoid.configuration.pollIntervalSeconds) * 1000)
+        interval: (root.expanded || root.fanControlMode === "curve")
+                  ? 2000
+                  : (Math.max(2, Plasmoid.configuration.pollIntervalSeconds) * 1000)
         running: true
         repeat: true
         triggeredOnStart: true
@@ -284,6 +422,11 @@ PlasmoidItem {
         }
         if (chargeType) {
             parts.push(i18n("Charging: %1", chargeName(chargeType)));
+        }
+        if (Plasmoid.configuration.enableEcFanControl && cpuTempC > 0) {
+            parts.push(fanControlMode === "auto"
+                       ? i18n("CPU: %1 °C · Fan: Auto", Math.round(cpuTempC))
+                       : i18n("CPU: %1 °C · Fan: %2 RPM", Math.round(cpuTempC), targetFanRpm));
         }
         if (parts.length > 0) {
             parts.push(i18n("Middle-click to switch power mode"));
@@ -372,6 +515,43 @@ PlasmoidItem {
             onTriggered: {
                 root.setProfile("performance");
                 checked = Qt.binding(() => root.profile === "performance");
+            }
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+            visible: Plasmoid.configuration.enableEcFanControl && root.fanIoAvailable
+        },
+        PlasmaCore.Action {
+            text: i18n("Fan: Auto (BIOS)")
+            icon.name: "speedometer"
+            visible: Plasmoid.configuration.enableEcFanControl && root.fanIoAvailable
+            checkable: true
+            checked: root.fanControlMode === "auto"
+            onTriggered: {
+                root.setFanAuto();
+                checked = Qt.binding(() => root.fanControlMode === "auto");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Fan: Curve")
+            icon.name: "speedometer"
+            visible: Plasmoid.configuration.enableEcFanControl && root.fanIoAvailable
+            checkable: true
+            checked: root.fanControlMode === "curve"
+            onTriggered: {
+                root.startFanCurve();
+                checked = Qt.binding(() => root.fanControlMode === "curve");
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Fan: Max (%1 RPM)", Plasmoid.configuration.maxFanRpm)
+            icon.name: "speedometer"
+            visible: Plasmoid.configuration.enableEcFanControl && root.fanIoAvailable
+            checkable: true
+            checked: root.fanControlMode === "manual" && root.targetFanRpm === Plasmoid.configuration.maxFanRpm
+            onTriggered: {
+                root.setFanManual(Plasmoid.configuration.maxFanRpm);
+                checked = Qt.binding(() => root.fanControlMode === "manual" && root.targetFanRpm === Plasmoid.configuration.maxFanRpm);
             }
         },
         PlasmaCore.Action {
