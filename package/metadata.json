@@ -1,0 +1,25 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Ideapad Toolkit contributors",
+                "Name[zh_CN]": "Ideapad Toolkit 贡献者"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Adjust Lenovo Ideapad power mode, battery charging mode and Always-on USB",
+        "Description[zh_CN]": "调整联想 Ideapad 的电源模式、电池充电模式与 USB 持续供电",
+        "EnabledByDefault": true,
+        "Icon": "battery-profile-performance",
+        "Id": "com.github.flicker372.ideapadtoolkit",
+        "License": "MIT",
+        "Name": "Ideapad Toolkit",
+        "Name[zh_CN]": "Ideapad Toolkit",
+        "Version": "1.0.0",
+        "Website": "https://github.com/Flicker372"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

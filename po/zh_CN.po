@@ -1,0 +1,115 @@
+# Chinese (Simplified) translation for the Ideapad Toolkit Plasma widget.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma_applet_com.github.flicker372.ideapadtoolkit\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Ideapad Toolkit"
+msgstr "Ideapad Toolkit"
+
+msgid "Power mode"
+msgstr "电源模式"
+
+msgid "Battery saving"
+msgstr "省电模式"
+
+msgid "Intelligent cooling"
+msgstr "智能模式"
+
+msgid "Extreme performance"
+msgstr "野兽模式"
+
+msgid "Quiet"
+msgstr "安静模式"
+
+msgid "Cool"
+msgstr "低温模式"
+
+msgid "Balanced performance"
+msgstr "均衡性能"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Battery charging mode"
+msgstr "电池充电模式"
+
+msgid "Normal"
+msgstr "正常模式"
+
+msgid "Conservation"
+msgstr "电池养护"
+
+msgid "Rapid charging"
+msgstr "快速充电"
+
+msgid "The battery stops charging at about 60–80% to extend its lifespan."
+msgstr "电量充到约 60–80% 后停止充电，以延长电池寿命。"
+
+msgid "Charges faster, but may increase battery wear."
+msgstr "充电更快，但可能加快电池损耗。"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Always on USB"
+msgstr "USB 持续供电"
+
+msgid "Charge USB devices while the laptop is asleep or turned off."
+msgstr "笔记本睡眠或关机时仍为 USB 设备充电。"
+
+msgid "Fn lock"
+msgstr "Fn 锁定"
+
+msgid "Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc)."
+msgstr "切换 F1–F12 的热键 / 标准功能键行为（等同于 Fn+Esc）。"
+
+msgid "Battery %1%"
+msgstr "电池 %1%"
+
+msgid "Battery %1% · %2"
+msgstr "电池 %1% · %2"
+
+msgid "Charging"
+msgstr "充电中"
+
+msgid "Discharging"
+msgstr "放电中"
+
+msgid "Fully charged"
+msgstr "已充满"
+
+msgid "Not charging"
+msgstr "未充电"
+
+msgid "Power mode: %1"
+msgstr "电源模式：%1"
+
+msgid "Charging: %1"
+msgstr "充电模式：%1"
+
+msgid "Middle-click to switch power mode"
+msgstr "中键单击可切换电源模式"
+
+msgid "Helper not installed"
+msgstr "辅助程序未安装"
+
+msgid "The helper is not installed. Run install.sh from the IdeapadToolkit-Plasma folder."
+msgstr "辅助程序未安装，请运行 IdeapadToolkit-Plasma 文件夹中的 install.sh。"
+
+msgid "The ideapad_laptop kernel driver is not loaded. Try: sudo modprobe ideapad_laptop"
+msgstr "ideapad_laptop 内核驱动未加载，可尝试：sudo modprobe ideapad_laptop"
+
+msgid "Authentication was cancelled."
+msgstr "认证已取消。"
+
+msgid "Command failed (exit code %1)."
+msgstr "命令执行失败（退出码 %1）。"
+
+msgid "Refresh"
+msgstr "刷新"

@@ -1,0 +1,4 @@
+package/contents/locale/
+*.mo
+__pycache__/
+*.plasmoid
