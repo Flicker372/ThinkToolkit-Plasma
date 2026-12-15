@@ -3,8 +3,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Think Toolkit contributors",
-                "Name[zh_CN]": "Think Toolkit 贡献者"
+                "Name": "Flicker372"
             }
         ],
         "Category": "System Information",
@@ -17,7 +16,7 @@
         "Name": "Think Toolkit",
         "Name[zh_CN]": "Think Toolkit",
         "Version": "1.0.0",
-        "Website": "https://github.com/Flicker372"
+        "Website": "https://github.com/Flicker372/ThinkToolkit-Plasma"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-NotificationArea": "true",
