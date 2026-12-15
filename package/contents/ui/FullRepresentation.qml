@@ -26,10 +26,17 @@ ColumnLayout {
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 20
     Layout.preferredWidth: Kirigami.Units.gridUnit * 22
-    Layout.minimumHeight: implicitHeight
-    Layout.preferredHeight: implicitHeight
+    Layout.minimumHeight: Math.min(Kirigami.Units.gridUnit * 16,
+                                   topSection.implicitHeight + contentCol.implicitHeight + Kirigami.Units.smallSpacing * 2)
+    Layout.preferredHeight: Math.min(Kirigami.Units.gridUnit * 32,
+                                     topSection.implicitHeight + contentCol.implicitHeight + Kirigami.Units.smallSpacing * 2)
 
-    // ---- header ----
+    ColumnLayout {
+        id: topSection
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+
+        // ---- header ----
     RowLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: Kirigami.Units.smallSpacing
@@ -109,9 +116,24 @@ ColumnLayout {
                 visible = Qt.binding(() => applet.errorText !== "");
             }
         }
+        }
     }
 
-    // ---- power mode ----
+    PlasmaComponents3.ScrollView {
+        id: featureScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: contentCol.implicitHeight
+        PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
+
+        ColumnLayout {
+            id: contentCol
+            width: featureScroll.availableWidth
+            spacing: Kirigami.Units.smallSpacing
+
+            // ---- power mode ----
     Kirigami.Heading {
         visible: applet.availableProfiles.length > 0
         level: 4
@@ -544,17 +566,15 @@ ColumnLayout {
         }
     }
 
-    PlasmaComponents3.Label {
-        visible: Plasmoid.configuration.showFnLock && applet.fnLock !== ""
-        Layout.fillWidth: true
-        Layout.leftMargin: Kirigami.Units.gridUnit * 2
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        text: i18n("Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc).")
-    }
-
-    Item {
-        Layout.fillHeight: true
+            PlasmaComponents3.Label {
+                visible: Plasmoid.configuration.showFnLock && applet.fnLock !== ""
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.gridUnit * 2
+                wrapMode: Text.WordWrap
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
+                text: i18n("Switch F1–F12 between hotkeys and standard function keys (same as Fn+Esc).")
+            }
+        }
     }
 }
