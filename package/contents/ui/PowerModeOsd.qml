@@ -49,7 +49,7 @@ PlasmaCore.Dialog {
             return Kirigami.Theme.positiveTextColor;
         case "performance":
         case "balanced-performance":
-            return (applet && applet.superBoost === "1")
+            return (applet && (applet.superBoost === "1" || parseInt(applet.tempSuperBoost, 10) >= 30))
                    ? Kirigami.Theme.negativeTextColor
                    : Kirigami.Theme.neutralTextColor;
         default:
@@ -64,7 +64,16 @@ PlasmaCore.Dialog {
         currentProfile = p;
         iconName = applet.profileIcon(p);
         titleText = applet.profileName(p);
-        subtitleText = (p === "performance" && applet.superBoost === "1") ? "Super Boost" : "";
+        const w = parseInt(applet.tempSuperBoost, 10);
+        if (w > 0) {
+            subtitleText = (p === "performance" && w >= 30)
+                           ? i18n("Super Boost (%1 W)", applet.tempSuperBoost)
+                           : i18n("Power limit %1 W", applet.tempSuperBoost);
+        } else if (p === "performance" && applet.superBoost === "1") {
+            subtitleText = "Super Boost";
+        } else {
+            subtitleText = "";
+        }
         accentColor = profileColor(p);
 
         hideAnim.stop();

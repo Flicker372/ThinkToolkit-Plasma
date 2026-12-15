@@ -29,6 +29,7 @@ PlasmoidItem {
     property string fnLock: ""
     property string flipToBoot: ""
     property string superBoost: ""
+    property string tempSuperBoost: ""
     property bool pendingReboot: false
     property string laptopModel: ""
     property string biosVersion: ""
@@ -247,6 +248,7 @@ PlasmoidItem {
             flipToBoot = map["flip_to_boot"] || "";
         }
         superBoost = map["super_boost"] || "";
+        tempSuperBoost = map["temp_super_boost"] || "";
         pendingReboot = map["pending_reboot"] === "1";
         laptopModel = map["laptop_model"] || "";
         biosVersion = map["bios_version"] || "";
@@ -305,7 +307,7 @@ PlasmoidItem {
         });
     }
 
-    function applySetting(command, value, optimisticUpdate) {
+    function applySetting(command, value, optimisticUpdate, onFailure) {
         if (!/^[A-Za-z0-9_-]+$/.test(value)) {
             return;
         }
@@ -317,7 +319,7 @@ PlasmoidItem {
             if (code !== 0) {
                 if (code === 126) {
                     errorText = i18n("Authentication was cancelled.");
-                } else {
+                } else if (!onFailure || !onFailure(code, stderr)) {
                     errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
                 }
             }
@@ -348,27 +350,37 @@ PlasmoidItem {
 
     function setUsbChargingBattery(on) {
         const v = on ? "1" : "0";
-        if (!/^[01]$/.test(v)) {
+        applySetting("set-usb-battery", v, () => { usbChargingBattery = v; }, (code) => {
+            if (code === 6) {
+                usbChargingBatteryReadOnly = true;
+                errorText = i18n("Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup.");
+                return true;
+            }
+            if (code === 7) {
+                errorText = i18n("BIOS refused via thinklmi. Install acpi-call-dkms and load acpi_call to change 'Always on USB on battery' via ACPI.");
+                return true;
+            }
+            return false;
+        });
+    }
+
+    function setTempSuperBoost(watts) {
+        const w = String(watts);
+        if (!/^(0|5|10|15|20|25|30|40|45)$/.test(w)) {
             return;
         }
-        errorText = "";
-        usbChargingBattery = v;
-        pendingWrites++;
-        executable.run("pkexec " + helperPath + " set-usb-battery " + v, (code, stdout, stderr) => {
-            pendingWrites--;
-            if (code !== 0) {
-                if (code === 126) {
-                    errorText = i18n("Authentication was cancelled.");
-                } else if (code === 6) {
-                    usbChargingBatteryReadOnly = true;
-                    errorText = i18n("Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup.");
-                } else if (code === 7) {
-                    errorText = i18n("BIOS refused via thinklmi. Install acpi-call-dkms and load acpi_call to change 'Always on USB on battery' via ACPI.");
-                } else {
-                    errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
-                }
+        applySetting("set-temp-super-boost", w, () => {
+            tempSuperBoost = w;
+            if (parseInt(w, 10) >= 30 && profile !== "performance" && profileChoices.indexOf("performance") !== -1) {
+                lastLocalProfileWriteMs = Date.now();
+                profile = "performance";
             }
-            refresh();
+        }, (code) => {
+            if (code === 7) {
+                errorText = i18n("Install acpi-call-dkms and load acpi_call to adjust power limit tiers via ACPI ALIB.");
+                return true;
+            }
+            return false;
         });
     }
 

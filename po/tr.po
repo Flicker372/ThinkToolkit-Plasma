@@ -302,3 +302,27 @@ msgstr "F1–F12 işlev tuşları"
 
 msgid "F1–F12 hotkeys"
 msgstr "F1–F12 kısayol tuşları"
+
+msgid "Power limit tiers"
+msgstr "Güç sınırı kademeleri"
+
+msgid "%1 W active"
+msgstr "%1 W etkin"
+
+msgid "BIOS default"
+msgstr "BIOS varsayılanı"
+
+msgid "Default"
+msgstr "Varsayılan"
+
+msgid "Super Boost (%1 W)"
+msgstr "Super Boost (%1 W)"
+
+msgid "Power limit %1 W"
+msgstr "Güç sınırı %1 W"
+
+msgid "Temporarily override STAPM / PPT power limits via ACPI ALIB; 30–45 W switches to Performance mode (resets on reboot or mode switch)."
+msgstr "ACPI ALIB ile STAPM / PPT güç sınırlarını geçici olarak ayarlar; 30–45 W Performans moduna geçer (yeniden başlatmada veya mod değişiminde sıfırlanır)."
+
+msgid "Install acpi-call-dkms and load acpi_call to adjust power limit tiers via ACPI ALIB."
+msgstr "ACPI ALIB ile güç sınırı kademelerini ayarlamak için acpi-call-dkms kurup acpi_call modülünü yükleyin."

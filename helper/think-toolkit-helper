@@ -22,6 +22,7 @@
 #   think-toolkit-helper set-usb-battery  <0|1>
 #   think-toolkit-helper set-fn-lock      <0|1>
 #   think-toolkit-helper set-flip-to-boot <0|1>
+#   think-toolkit-helper set-temp-super-boost <0|5|10|15|20|25|30|40|45>
 #   think-toolkit-helper set-fan          <0|100..6500>  (0 = BIOS auto, ThinkBook 0x68/0x6C EC port)
 
 set -u
@@ -93,6 +94,8 @@ EFIVAR_FBSWIF="/sys/firmware/efi/efivars/FBSWIF-d743491e-f484-4952-a87d-8d5dd189
 EFIVAR_SETUP="/sys/firmware/efi/efivars/Setup-a04a27f4-df00-4d42-b552-39511302113d"
 RUNTIME_STATE_DIR="/run/think-toolkit"
 USB_BATTERY_STATE_FILE="$RUNTIME_STATE_DIR/usb_charging_battery"
+TEMP_SUPER_BOOST_STATE_FILE="$RUNTIME_STATE_DIR/temp_super_boost"
+TEMP_SUPER_BOOST_PROFILE_FILE="$RUNTIME_STATE_DIR/temp_super_boost_profile"
 
 # "Fast [Standard] Long_Life" -> current / choices
 charge_types_current() { sed -n 's/.*\[\([^]]*\)\].*/\1/p' <<< "$1"; }
@@ -197,12 +200,18 @@ print(res)
 PYEOF
 }
 
-write_usb_battery_cache() {
-    local val=$1
+write_runtime_state() {
+    local file=$1 val=$2
     [ "$(id -u)" -eq 0 ] || return 0
     mkdir -p -m 0755 "$RUNTIME_STATE_DIR" 2>/dev/null || return 0
-    printf '%s\n' "$val" > "$USB_BATTERY_STATE_FILE" 2>/dev/null || true
-    chmod 0644 "$USB_BATTERY_STATE_FILE" 2>/dev/null || true
+    printf '%s\n' "$val" > "$file" 2>/dev/null || true
+    chmod 0644 "$file" 2>/dev/null || true
+}
+
+alib_set_power_param() {
+    local smuf=$1 mw=$2 hex
+    hex=$(python3 -c 'import struct, sys; print("b" + struct.pack("<HBI", 7, int(sys.argv[1], 0), int(sys.argv[2])).hex())' "$smuf" "$mw") || return 1
+    acpi_call_eval "\\_SB.ALIB 0x0c ${hex}" >/dev/null
 }
 
 # Reads Always on USB on battery via ACPI VPC0.HALS (bit 14 = supported, bit 15 = enabled).
@@ -241,7 +250,7 @@ set_usb_battery_acpi() {
 
     cur=$(read_usb_battery_acpi) || return 5
     [ "$cur" = "$target" ] || return 6
-    write_usb_battery_cache "$cur"
+    write_runtime_state "$USB_BATTERY_STATE_FILE" "$cur"
     return 0
 }
 
@@ -339,13 +348,14 @@ check_fan_io() {
 # --- commands ------------------------------------------------------------------
 
 cmd_status() {
-    local ct conservation="" usb="" usb_bat="" fn="" ftb="" sb="" pending="0"
+    local ct conservation="" usb="" usb_bat="" fn="" ftb="" sb="" temp_sb="" prof="" pending="0"
     [ -n "$VPC" ] && conservation=$(read_attr "$VPC/conservation_mode")
 
     echo "driver=$([ -n "$VPC" ] && echo 1 || echo 0)"
 
     if [ -n "${PROFILE_FILE:-}" ]; then
-        echo "profile=$(read_attr "$PROFILE_FILE")"
+        prof=$(read_attr "$PROFILE_FILE")
+        echo "profile=$prof"
         echo "profile_choices=$(read_attr "$PROFILE_CHOICES_FILE")"
     else
         echo "profile="
@@ -371,7 +381,7 @@ cmd_status() {
     fi
 
     if [ "$(id -u)" -eq 0 ] && usb_bat=$(read_usb_battery_acpi 2>/dev/null); then
-        write_usb_battery_cache "$usb_bat"
+        write_runtime_state "$USB_BATTERY_STATE_FILE" "$usb_bat"
     elif [ -r "$USB_BATTERY_STATE_FILE" ]; then
         case "$(read_attr "$USB_BATTERY_STATE_FILE")" in
             0|1) usb_bat=$(read_attr "$USB_BATTERY_STATE_FILE") ;;
@@ -384,6 +394,29 @@ cmd_status() {
     ftb=$(read_flip_to_boot || true)
     sb=$(read_super_boost || true)
 
+    if find_super_boost_offset >/dev/null 2>&1; then
+        temp_sb="0"
+        if [ -r "$TEMP_SUPER_BOOST_STATE_FILE" ]; then
+            local raw_tsb recorded_prof=""
+            raw_tsb=$(read_attr "$TEMP_SUPER_BOOST_STATE_FILE")
+            [ "$raw_tsb" = "1" ] && raw_tsb="30"
+            case "$raw_tsb" in
+                5|10|15|20|25|30|40|45)
+                    if [ -r "$TEMP_SUPER_BOOST_PROFILE_FILE" ]; then
+                        recorded_prof=$(read_attr "$TEMP_SUPER_BOOST_PROFILE_FILE")
+                    elif [ "$raw_tsb" -ge 30 ]; then
+                        recorded_prof="performance"
+                    fi
+                    if [ -n "$recorded_prof" ] && [ "$prof" = "$recorded_prof" ]; then
+                        temp_sb="$raw_tsb"
+                    elif [ "$(id -u)" -eq 0 ]; then
+                        write_runtime_state "$TEMP_SUPER_BOOST_STATE_FILE" 0
+                    fi
+                    ;;
+            esac
+        fi
+    fi
+
     if [ -n "$THINKLMI" ] && [ -r "$THINKLMI/attributes/pending_reboot" ]; then
         pending=$(read_attr "$THINKLMI/attributes/pending_reboot")
     fi
@@ -394,6 +427,7 @@ cmd_status() {
     echo "fn_lock=$fn"
     echo "flip_to_boot=$ftb"
     echo "super_boost=$sb"
+    echo "temp_super_boost=$temp_sb"
     echo "pending_reboot=${pending:-0}"
 
     if [ -n "$BAT" ]; then
@@ -506,6 +540,7 @@ cmd_set_profile() {
     [ -n "${PROFILE_FILE:-}" ] || die "no platform_profile interface found" 2
     in_list "$value" "$(read_attr "$PROFILE_CHOICES_FILE")" || die "unsupported profile '$value'" 2
     write_attr "$PROFILE_FILE" "$value"
+    write_runtime_state "$TEMP_SUPER_BOOST_STATE_FILE" 0
 }
 
 cmd_set_charge() {
@@ -560,7 +595,7 @@ cmd_set_usb_battery() {
     if [ -n "$THINKLMI" ] && [ -e "$THINKLMI/attributes/ChargeInBatteryMode/current_value" ]; then
         tl_err=$(write_thinklmi_bool ChargeInBatteryMode "$value" 2>&1) || tl_rc=$?
         if [ "$tl_rc" -eq 0 ]; then
-            write_usb_battery_cache "$value"
+            write_runtime_state "$USB_BATTERY_STATE_FILE" "$value"
             return 0
         fi
         if [ "$tl_rc" -eq 6 ] && [ "$acpi_rc" -eq 3 ] && find_vpc_acpi_path >/dev/null 2>&1; then
@@ -620,6 +655,65 @@ PYEOF
         chattr +i "$EFIVAR_FBSWIF" 2>/dev/null || true
     fi
     [ "$rc" -eq 0 ] || die "failed to write $EFIVAR_FBSWIF${err:+ ($err)}" 5
+}
+
+cmd_set_temp_super_boost() {
+    local value=${1:-} cur_prof="" target_mw=25000 fast_mw=48000 slow_mw=37500 sb="" prev_w=0
+    [ "$value" = "1" ] && value="30"
+    case $value in 0|5|10|15|20|25|30|40|45) ;; *) die "value must be 0, 5, 10, 15, 20, 25, 30, 40, or 45" 2 ;; esac
+    [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
+    find_super_boost_offset >/dev/null 2>&1 || die "Power limit override via ALIB is not supported on this BIOS." 2
+    ensure_acpi_call || die "acpi_call kernel module is required to change power limit tiers (install acpi-call-dkms)." 7
+
+    [ -n "${PROFILE_FILE:-}" ] && cur_prof=$(read_attr "$PROFILE_FILE")
+    [ -r "$TEMP_SUPER_BOOST_STATE_FILE" ] && prev_w=$(read_attr "$TEMP_SUPER_BOOST_STATE_FILE")
+    [[ "$prev_w" =~ ^[0-9]+$ ]] || prev_w=0
+
+    if [ "$value" = "0" ]; then
+        case "$cur_prof" in
+            low-power|quiet|cool)
+                target_mw=10000; slow_mw=20000; fast_mw=48000
+                ;;
+            performance|balanced-performance)
+                sb=$(read_super_boost || true)
+                [ "$sb" = "1" ] && target_mw=30000 || target_mw=25000
+                slow_mw=37500; fast_mw=48000
+                ;;
+            *)
+                target_mw=16000; slow_mw=25000; fast_mw=48000
+                ;;
+        esac
+    else
+        if [ "$value" -ge 30 ] && [ -n "${PROFILE_FILE:-}" ] && [ "$cur_prof" != "performance" ] && in_list "performance" "$(read_attr "$PROFILE_CHOICES_FILE")"; then
+            write_attr "$PROFILE_FILE" "performance"
+            cur_prof="performance"
+            prev_w=25
+            sleep 0.05
+        fi
+        target_mw=$((value * 1000))
+        if [ "$value" -le 25 ]; then
+            slow_mw=$target_mw
+            fast_mw=$target_mw
+        else
+            slow_mw=$((target_mw > 37500 ? target_mw : 37500))
+            fast_mw=$((target_mw > 48000 ? target_mw : 48000))
+        fi
+    fi
+
+    if [ "$target_mw" -ge $((prev_w * 1000)) ]; then
+        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
+    else
+        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
+    fi
+
+    write_runtime_state "$TEMP_SUPER_BOOST_PROFILE_FILE" "$cur_prof"
+    write_runtime_state "$TEMP_SUPER_BOOST_STATE_FILE" "$value"
 }
 
 cmd_set_fan() {
@@ -777,8 +871,9 @@ case ${1:-} in
     set-charge)       cmd_set_charge "${2:-}" ;;
     set-usb-charging) cmd_set_usb_charging "${2:-}" ;;
     set-usb-battery)  cmd_set_usb_battery "${2:-}" ;;
-    set-fn-lock)      cmd_set_fn_lock "${2:-}" ;;
-    set-flip-to-boot) cmd_set_flip_to_boot "${2:-}" ;;
-    set-fan)          cmd_set_fan "${2:-}" ;;
-    *) die "usage: $0 status | watch-profile [cur] | watch-events [prof] [fn] | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-fan <0|rpm>" 2 ;;
+    set-fn-lock)           cmd_set_fn_lock "${2:-}" ;;
+    set-flip-to-boot)      cmd_set_flip_to_boot "${2:-}" ;;
+    set-temp-super-boost)  cmd_set_temp_super_boost "${2:-}" ;;
+    set-fan)               cmd_set_fan "${2:-}" ;;
+    *) die "usage: $0 status | watch-profile [cur] | watch-events [prof] [fn] | set-profile <p> | set-charge <Standard|Long_Life|Fast> | set-usb-charging <0|1> | set-usb-battery <0|1> | set-fn-lock <0|1> | set-flip-to-boot <0|1> | set-temp-super-boost <0|5|10|15|20|25|30|40|45> | set-fan <0|rpm>" 2 ;;
 esac

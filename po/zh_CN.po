@@ -302,3 +302,27 @@ msgstr "F1–F12 标准功能键"
 
 msgid "F1–F12 hotkeys"
 msgstr "F1–F12 快捷热键"
+
+msgid "Power limit tiers"
+msgstr "功耗墙档位"
+
+msgid "%1 W active"
+msgstr "当前 %1 W"
+
+msgid "BIOS default"
+msgstr "BIOS 默认"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Super Boost (%1 W)"
+msgstr "超野兽模式（%1 W）"
+
+msgid "Power limit %1 W"
+msgstr "功耗墙 %1 W"
+
+msgid "Temporarily override STAPM / PPT power limits via ACPI ALIB; 30–45 W switches to Performance mode (resets on reboot or mode switch)."
+msgstr "通过 ACPI ALIB 临时调整 STAPM / PPT 功耗墙；选择 30–45 W 时会自动切换到野兽模式（重启或切换模式后恢复）。"
+
+msgid "Install acpi-call-dkms and load acpi_call to adjust power limit tiers via ACPI ALIB."
+msgstr "请安装 acpi-call-dkms 并加载 acpi_call，以通过 ACPI ALIB 调整功耗墙档位。"

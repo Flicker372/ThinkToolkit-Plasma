@@ -302,3 +302,27 @@ msgstr "F1–F12 funkční klávesy"
 
 msgid "F1–F12 hotkeys"
 msgstr "F1–F12 horké klávesy"
+
+msgid "Power limit tiers"
+msgstr "Úrovně napájecího limitu"
+
+msgid "%1 W active"
+msgstr "Aktivní %1 W"
+
+msgid "BIOS default"
+msgstr "Výchozí BIOS"
+
+msgid "Default"
+msgstr "Výchozí"
+
+msgid "Super Boost (%1 W)"
+msgstr "Super Boost (%1 W)"
+
+msgid "Power limit %1 W"
+msgstr "Napájecí limit %1 W"
+
+msgid "Temporarily override STAPM / PPT power limits via ACPI ALIB; 30–45 W switches to Performance mode (resets on reboot or mode switch)."
+msgstr "Dočasně upraví limity STAPM / PPT přes ACPI ALIB; 30–45 W přepne do režimu Výkon (obnoví se po restartu nebo změně režimu)."
+
+msgid "Install acpi-call-dkms and load acpi_call to adjust power limit tiers via ACPI ALIB."
+msgstr "Nainstalujte acpi-call-dkms a načtěte acpi_call pro nastavení úrovní napájecího limitu přes ACPI ALIB."

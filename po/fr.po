@@ -302,3 +302,27 @@ msgstr "Touches de fonction F1–F12"
 
 msgid "F1–F12 hotkeys"
 msgstr "Touches de raccourci F1–F12"
+
+msgid "Power limit tiers"
+msgstr "Paliers de limite de puissance"
+
+msgid "%1 W active"
+msgstr "%1 W actif"
+
+msgid "BIOS default"
+msgstr "Par défaut (BIOS)"
+
+msgid "Default"
+msgstr "Défaut"
+
+msgid "Super Boost (%1 W)"
+msgstr "Super Boost (%1 W)"
+
+msgid "Power limit %1 W"
+msgstr "Limite de puissance %1 W"
+
+msgid "Temporarily override STAPM / PPT power limits via ACPI ALIB; 30–45 W switches to Performance mode (resets on reboot or mode switch)."
+msgstr "Modifie temporairement les limites STAPM / PPT via ACPI ALIB ; 30–45 W passe en mode Performance (réinitialisé au redémarrage ou changement de mode)."
+
+msgid "Install acpi-call-dkms and load acpi_call to adjust power limit tiers via ACPI ALIB."
+msgstr "Installez acpi-call-dkms et chargez acpi_call pour ajuster les paliers de puissance via ACPI ALIB."

@@ -166,6 +166,68 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        visible: applet.tempSuperBoost !== ""
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.smallSpacing
+
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            text: i18n("Power limit tiers")
+            elide: Text.ElideRight
+        }
+
+        PlasmaComponents3.Label {
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: applet.tempSuperBoost !== "0"
+                  ? i18n("%1 W active", applet.tempSuperBoost)
+                  : i18n("BIOS default")
+        }
+    }
+
+    Repeater {
+        model: applet.tempSuperBoost !== "" ? [["0", "5", "10", "15", "20"], ["25", "30", "40", "45"]] : []
+
+        RowLayout {
+            id: tierRow
+            required property var modelData
+
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+
+            Repeater {
+                model: tierRow.modelData
+
+                PlasmaComponents3.Button {
+                    required property string modelData
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    checkable: true
+                    checked: applet.tempSuperBoost === modelData
+                    text: modelData === "0" ? i18n("Default") : i18n("%1 W", modelData)
+
+                    onClicked: {
+                        const next = (modelData !== "0" && applet.tempSuperBoost === modelData) ? "0" : modelData;
+                        applet.setTempSuperBoost(next);
+                        checked = Qt.binding(() => applet.tempSuperBoost === modelData);
+                    }
+                }
+            }
+        }
+    }
+
+    PlasmaComponents3.Label {
+        visible: applet.tempSuperBoost !== ""
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18n("Temporarily override STAPM / PPT power limits via ACPI ALIB; 30–45 W switches to Performance mode (resets on reboot or mode switch).")
+    }
+
     // ---- charging mode ----
     Kirigami.Heading {
         visible: applet.availableChargeTypes.length > 0

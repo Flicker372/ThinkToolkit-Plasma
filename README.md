@@ -8,6 +8,7 @@
 | --- | --- |
 | 电源模式（省电 / 智能 / 野兽） | `/sys/firmware/acpi/platform_profile` 或 `/sys/class/platform-profile/*/profile` |
 | 超野兽模式（Super Boost，只读展示） | UEFI `Setup-a04a27f4-df00-4d42-b552-39511302113d`（已通过 IFR 验证：`GQCN*` 偏移 `0x0268`，`HFCN*` 偏移 `0x0259`，固件写保护仅支持展示） |
+| 功耗墙档位（5–45 W） | 通过 `acpi_call` 调用 `\_SB.ALIB` (`0x0c`) 动态调整 STAPM 与 PPT Slow/Fast 功耗墙（`30–45 W` 自动切入 `performance`，重启或切换电源模式后恢复） |
 | 电池充电模式（正常 / 养护 / 快充） | `/sys/class/power_supply/BAT*/charge_types`（旧内核回退到 `conservation_mode`） |
 | USB 持续供电 | `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:*/usb_charging`（或 `thinklmi/AlwaysOnUSB`） |
 | 电池模式 USB 持续供电 | ACPI `VPC0.HALS` / `VPC0.SALS (0x12/0x13)`（需 `acpi-call-dkms`），或回退到 `thinklmi/ChargeInBatteryMode` |
@@ -51,6 +52,7 @@ pkexec /usr/local/libexec/think-toolkit-helper set-charge Long_Life      # Stand
 pkexec /usr/local/libexec/think-toolkit-helper set-usb-charging 1
 pkexec /usr/local/libexec/think-toolkit-helper set-usb-battery 1
 pkexec /usr/local/libexec/think-toolkit-helper set-flip-to-boot 1
+pkexec /usr/local/libexec/think-toolkit-helper set-temp-super-boost 40  # 0 (BIOS 默认) | 5 | 10 | 15 | 20 | 25 | 30 | 40 | 45
 pkexec /usr/local/libexec/think-toolkit-helper set-fn-lock 0
 pkexec /usr/local/libexec/think-toolkit-helper set-fan 3500              # 0 = 交还 BIOS 自动，或 100..6500 RPM
 ```
