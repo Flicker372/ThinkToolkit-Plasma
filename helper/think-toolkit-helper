@@ -214,6 +214,21 @@ alib_set_power_param() {
     acpi_call_eval "\\_SB.ALIB 0x0c ${hex}" >/dev/null
 }
 
+alib_apply_power_limits() {
+    local fast_mw=$1 slow_mw=$2 target_mw=$3 prev_w=$4
+    if [ "$target_mw" -ge $((prev_w * 1000)) ]; then
+        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
+    else
+        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
+        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
+    fi
+}
+
 # Reads Always on USB on battery via ACPI VPC0.HALS (bit 14 = supported, bit 15 = enabled).
 read_usb_battery_acpi() {
     local vpc_path raw
@@ -663,27 +678,33 @@ cmd_set_temp_super_boost() {
     case $value in 0|5|10|15|20|25|30|40|45) ;; *) die "value must be 0, 5, 10, 15, 20, 25, 30, 40, or 45" 2 ;; esac
     [ "$(id -u)" -eq 0 ] || die "root privileges required (use pkexec)" 4
     find_super_boost_offset >/dev/null 2>&1 || die "Power limit override via ALIB is not supported on this BIOS." 2
-    ensure_acpi_call || die "acpi_call kernel module is required to change power limit tiers (install acpi-call-dkms)." 7
 
     [ -n "${PROFILE_FILE:-}" ] && cur_prof=$(read_attr "$PROFILE_FILE")
     [ -r "$TEMP_SUPER_BOOST_STATE_FILE" ] && prev_w=$(read_attr "$TEMP_SUPER_BOOST_STATE_FILE")
     [[ "$prev_w" =~ ^[0-9]+$ ]] || prev_w=0
 
     if [ "$value" = "0" ]; then
-        case "$cur_prof" in
-            low-power|quiet|cool)
-                target_mw=10000; slow_mw=20000; fast_mw=48000
-                ;;
-            performance|balanced-performance)
-                sb=$(read_super_boost || true)
-                [ "$sb" = "1" ] && target_mw=30000 || target_mw=25000
-                slow_mw=37500; fast_mw=48000
-                ;;
-            *)
-                target_mw=16000; slow_mw=25000; fast_mw=48000
-                ;;
-        esac
+        if [ -n "${PROFILE_FILE:-}" ] && [ -n "$cur_prof" ] && in_list "$cur_prof" "$(read_attr "$PROFILE_CHOICES_FILE")"; then
+            write_attr "$PROFILE_FILE" "$cur_prof"
+        else
+            ensure_acpi_call || die "acpi_call kernel module is required to change power limit tiers (install acpi-call-dkms)." 7
+            case "$cur_prof" in
+                low-power|quiet|cool)
+                    target_mw=10000; slow_mw=20000; fast_mw=48000
+                    ;;
+                performance|balanced-performance)
+                    sb=$(read_super_boost || true)
+                    [ "$sb" = "1" ] && target_mw=30000 || target_mw=25000
+                    slow_mw=37500; fast_mw=48000
+                    ;;
+                *)
+                    target_mw=16000; slow_mw=25000; fast_mw=48000
+                    ;;
+            esac
+            alib_apply_power_limits "$fast_mw" "$slow_mw" "$target_mw" "$prev_w"
+        fi
     else
+        ensure_acpi_call || die "acpi_call kernel module is required to change power limit tiers (install acpi-call-dkms)." 7
         if [ "$value" -ge 30 ] && [ -n "${PROFILE_FILE:-}" ] && [ "$cur_prof" != "performance" ] && in_list "performance" "$(read_attr "$PROFILE_CHOICES_FILE")"; then
             write_attr "$PROFILE_FILE" "performance"
             cur_prof="performance"
@@ -698,18 +719,7 @@ cmd_set_temp_super_boost() {
             slow_mw=$((target_mw > 37500 ? target_mw : 37500))
             fast_mw=$((target_mw > 48000 ? target_mw : 48000))
         fi
-    fi
-
-    if [ "$target_mw" -ge $((prev_w * 1000)) ]; then
-        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
-    else
-        alib_set_power_param 0x05 "$target_mw" || die "failed to set STAPM limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x2e "$target_mw" || die "failed to set sustained limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x07 "$slow_mw"   || die "failed to set PPT Slow limit via \\_SB.ALIB" 5
-        alib_set_power_param 0x06 "$fast_mw"   || die "failed to set PPT Fast limit via \\_SB.ALIB" 5
+        alib_apply_power_limits "$fast_mw" "$slow_mw" "$target_mw" "$prev_w"
     fi
 
     write_runtime_state "$TEMP_SUPER_BOOST_PROFILE_FILE" "$cur_prof"

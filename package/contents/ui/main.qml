@@ -371,7 +371,9 @@ PlasmoidItem {
         }
         applySetting("set-temp-super-boost", w, () => {
             tempSuperBoost = w;
-            if (parseInt(w, 10) >= 30 && profile !== "performance" && profileChoices.indexOf("performance") !== -1) {
+            if (w === "0") {
+                lastLocalProfileWriteMs = Date.now();
+            } else if (parseInt(w, 10) >= 30 && profile !== "performance" && profileChoices.indexOf("performance") !== -1) {
                 lastLocalProfileWriteMs = Date.now();
                 profile = "performance";
             }
