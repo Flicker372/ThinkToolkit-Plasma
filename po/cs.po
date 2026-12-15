@@ -120,6 +120,9 @@ msgstr "USB vždy zapnuté i na baterii (BIOS jen pro čtení)"
 msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
 msgstr "BIOS tohoto notebooku neumožňuje změnu z OS. Změňte nastavení v BIOSu."
 
+msgid "BIOS refused via thinklmi. Install acpi-call-dkms and load acpi_call to change 'Always on USB on battery' via ACPI."
+msgstr "BIOS odmítl změnu přes thinklmi. Nainstalujte acpi-call-dkms a načtěte acpi_call pro ovládání přes ACPI."
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "Povolit nabíjení USB i při napájení z baterie."
 

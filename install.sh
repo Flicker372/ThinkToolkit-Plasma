@@ -61,3 +61,6 @@ echo "  · 或者：右键面板/桌面 → 添加部件 → 搜索 “Think Too
 if [ "$UPGRADED" -eq 1 ]; then
     echo "  · 这是一次升级，请重启 Plasma 以加载新版本：systemctl --user restart plasma-plasmashell"
 fi
+if [ ! -e /proc/acpi/call ] && ! /sbin/modinfo acpi_call >/dev/null 2>&1; then
+    echo "  · 可选依赖：若当前机型需要通过 ACPI 修改“电池模式 USB 持续供电”，请安装 acpi-call-dkms"
+fi

@@ -362,6 +362,8 @@ PlasmoidItem {
                 } else if (code === 6) {
                     usbChargingBatteryReadOnly = true;
                     errorText = i18n("Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup.");
+                } else if (code === 7) {
+                    errorText = i18n("BIOS refused via thinklmi. Install acpi-call-dkms and load acpi_call to change 'Always on USB on battery' via ACPI.");
                 } else {
                     errorText = stderr.trim() || i18n("Command failed (exit code %1).", code);
                 }

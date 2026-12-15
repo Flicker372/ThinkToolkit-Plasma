@@ -10,7 +10,7 @@
 | 超野兽模式（Super Boost，只读展示） | UEFI `Setup-a04a27f4-df00-4d42-b552-39511302113d`（已通过 IFR 验证：`GQCN*` 偏移 `0x0268`，`HFCN*` 偏移 `0x0259`，固件写保护仅支持展示） |
 | 电池充电模式（正常 / 养护 / 快充） | `/sys/class/power_supply/BAT*/charge_types`（旧内核回退到 `conservation_mode`） |
 | USB 持续供电 | `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:*/usb_charging`（或 `thinklmi/AlwaysOnUSB`） |
-| 电池模式 USB 持续供电 | `/sys/class/firmware-attributes/thinklmi/attributes/ChargeInBatteryMode` |
+| 电池模式 USB 持续供电 | ACPI `VPC0.HALS` / `VPC0.SALS (0x12/0x13)`（需 `acpi-call-dkms`），或回退到 `thinklmi/ChargeInBatteryMode` |
 | 开盖开机（Flip to Boot） | `/sys/firmware/efi/efivars/FBSWIF-d743491e-f484-4952-a87d-8d5dd189b70c` |
 | Fn 锁定 | `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:*/fn_lock` |
 | 风扇转速 / 温控曲线（ThinkBook EC） | `/dev/port` 直写 `0x6C` (`0x46`) → `0x68` (`RPM/100`，`0` 交还 BIOS 自动) + `hwmon` CPU 温度 |
@@ -58,5 +58,5 @@ pkexec /usr/local/libexec/think-toolkit-helper set-fan 3500              # 0 = �
 ## 说明
 
 - Plasma 自带的电池小部件也能切换电源模式（通过 power-profiles-daemon），两者会保持同步。
-- 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示；ThinkBook 15 G3 ACL 上 `ChargeInBatteryMode` 写入会返回 `Access Denied`（BIOS 只读）。
+- 在部分机型上修改 `thinklmi`（BIOS）属性后可能需要重启才能生效，若固件报告 `pending_reboot=1`，小部件顶部会给出提示；ThinkBook 15 G3 ACL 上 `thinklmi` 的 `ChargeInBatteryMode` 会返回 `Access Denied`，安装 `acpi-call-dkms`（关闭 Secure Boot 或完成 MOK 签名）后，辅助程序会自动改用与 `PowerBattery.dll`（`EnergyDrv`）等价的 ACPI `VPC0.SALS (0x12/0x13)` 与 `HALS` 进行读写。
 - **EC 风扇控制说明**：参考自 `FanController`（端口 `0x6C`/`0x68`，已验证支持 ThinkBook 15 G3 ACL / 16p 系列）。需关闭 Secure Boot（即 `/sys/kernel/security/lockdown` 为 `[none]`）才可访问 `/dev/port`；内置 6 点温度曲线、非对称滞后防抖、高温安全满速保护，以及定时保活续写（默认 `5 s`，防止 ThinkBook 15 G3 ACL 约 10–15 秒后被 BIOS 自动接管）。如不希望使用，可在“配置 Think Toolkit → 风扇控制”中关闭或将保活间隔设为 `0`。

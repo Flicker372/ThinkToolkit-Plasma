@@ -120,6 +120,9 @@ msgstr "电池模式 USB 持续供电（BIOS 只读）"
 msgid "Your laptop BIOS does not allow changing 'Always on USB on battery' from the OS. Change it in BIOS Setup."
 msgstr "当前机型 BIOS 不允许在系统内修改“电池模式 USB 持续供电”，请在开机进 BIOS 设置中更改。"
 
+msgid "BIOS refused via thinklmi. Install acpi-call-dkms and load acpi_call to change 'Always on USB on battery' via ACPI."
+msgstr "BIOS 拒绝通过 thinklmi 修改。请安装 acpi-call-dkms 并加载 acpi_call，以改用 ACPI 接口控制“电池模式 USB 持续供电”。"
+
 msgid "Allow USB charging even when running on battery power."
 msgstr "即使仅使用电池供电时也允许为 USB 设备充电。"
 
